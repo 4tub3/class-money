@@ -913,42 +913,64 @@ async function ensureDayRecord(dateStr){
     updated_at: firebase.firestore.FieldValue.serverTimestamp(),
     updated_by: currentUser.uid
   };
-  await db.collection("days").doc(dateStr).set(newDay,{merge:true});
-  const idx = days.findIndex(d=>d.collection_date===dateStr);
-  if(idx>=0) days[idx] = {...days[idx], ...newDay}; else days.push(newDay);
+  await db.collection("days").doc(dateStr).set(newDay, {merge: true});
+  const idx = days.findIndex(d => d.collection_date === dateStr);
+  if(idx >= 0) days[idx] = {...days[idx], ...newDay}; else days.push(newDay);
   return dayByDate(dateStr);
 }
 
 async function setPaymentStatus(dateStr, no, nextPaid, noteText=""){
-  if(!canEdit())return toast("บัญชีนี้ดูข้อมูลได้อย่างเดียว",true);
-  const id=`${dateStr}_${no}`;
-  const row={collection_date:dateStr,student_no:Number(no),is_paid:Boolean(nextPaid),updated_at:firebase.firestore.FieldValue.serverTimestamp(),updated_by:currentUser.uid};
-  try{
+  if(!canEdit()) return toast("บัญชีนี้ดูข้อมูลได้อย่างเดียว", true);
+  if(!dateStr) return toast("กรุณาเลือกวันที่ก่อนบันทึก", true);
+
+  const studentNo = Number(no);
+  const paidBool = Boolean(nextPaid);
+  const id = `${dateStr}_${studentNo}`;
+  const row = {
+    collection_date: dateStr,
+    student_no: studentNo,
+    is_paid: paidBool,
+    updated_at: firebase.firestore.FieldValue.serverTimestamp(),
+    updated_by: currentUser.uid
+  };
+
+  try {
     await ensureDayRecord(dateStr);
-    await db.collection("payments").doc(id).set(row,{merge:true});
-    const i=payments.findIndex(p=>p.collection_date===dateStr&&Number(p.student_no)===Number(no));
-    const localRow={collection_date:dateStr,student_no:Number(no),is_paid:Boolean(nextPaid)};
-    if(i>=0)payments[i]=localRow;else payments.push(localRow);
+    await db.collection("payments").doc(id).set(row);
+
+    const i = payments.findIndex(p => p.collection_date === dateStr && Number(p.student_no) === studentNo);
+    const localRow = {collection_date: dateStr, student_no: studentNo, is_paid: paidBool};
+    if(i >= 0) payments[i] = localRow; else payments.push(localRow);
 
     if(noteText){
-      const logDoc = {
-        collection_date: dateStr,
-        student_no: Number(no),
-        is_paid: Boolean(nextPaid),
-        note: noteText,
-        updated_by: currentUser.uid,
-        updated_by_email: currentUser.email || "",
-        updated_at_iso: new Date().toISOString(),
-        updated_at: firebase.firestore.FieldValue.serverTimestamp()
-      };
-      const added = await db.collection("fix_logs").add(logDoc);
-      fixLogs.push({...logDoc, id: added.id});
+      try {
+        const logDoc = {
+          collection_date: dateStr,
+          student_no: studentNo,
+          is_paid: paidBool,
+          note: noteText,
+          updated_by: currentUser.uid,
+          updated_by_email: currentUser.email || "",
+          updated_at_iso: new Date().toISOString(),
+          updated_at: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        const added = await db.collection("fix_logs").add(logDoc);
+        fixLogs.push({...logDoc, id: added.id});
+      } catch(logErr) {
+        console.warn("fix_logs write skipped:", logErr);
+      }
     }
 
     renderAll();
-    const isAdvance = dateStr > today() && nextPaid;
-    toast(isAdvance ? `บันทึกจ่ายล่วงหน้าวันที่ ${dateStr} แล้ว (ไม่เก็บดอกเบี้ย)` : (nextPaid ? "อัปเดตเป็นจ่ายแล้ว (ไม่นับดอกเบี้ยของวันนี้แล้ว)" : "อัปเดตเป็นยังไม่จ่ายแล้ว"));
-  }catch(e){console.error(e);toast("บันทึกไม่สำเร็จ ตรวจสอบสิทธิ์ Firestore",true)}
+    const isAdvance = dateStr > today() && paidBool;
+    toast(isAdvance
+      ? `บันทึกจ่ายล่วงหน้าวันที่ ${dateStr} แล้ว (ไม่เก็บดอกเบี้ย)`
+      : (paidBool ? `อัปเดตวันที่ ${dateStr} เป็นจ่ายแล้ว` : `อัปเดตวันที่ ${dateStr} เป็นยังไม่จ่ายแล้ว`)
+    );
+  } catch(e) {
+    console.error("setPaymentStatus error:", e);
+    toast(`บันทึกไม่สำเร็จ (${e.code || "permission-denied"}) ตรวจสอบ Firestore Rules`, true);
+  }
 }
 
 async function togglePayment(no){
@@ -1039,7 +1061,7 @@ function exportLedgerCsv(){
     ["วันที่","ประเภท","เทศกาล / ซุ้ม","รายการ","จำนวนเงิน (บาท)","ผู้บันทึก"],
     ["อัตโนมัติ","รายรับจากระบบ","เงินเก็บห้องเรียน","ยอดเก็บเงินห้องเรียนรายวันทั้งหมด",ledger.collectedIncome,"ระบบ"]
   ];
-  const sorted = [...transactions].sort((a,b) => String(a.tx_date || "").localeCompare(String(a.tx_date || "")));
+  const sorted = [...transactions].sort((a,b) => String(a.tx_date || "").localeCompare(String(b.tx_date || "")));
   for(const t of sorted){
     rows.push([
       t.tx_date || "",
