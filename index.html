@@ -741,12 +741,6 @@ function renderArrears(){
       detailParts.push(`<span class="note-badge">จ่ายล่วงหน้าแล้ว: ${escapeHtml(advancePaidDates.join(", "))}</span>`);
     }
 
-    const studentFixes = fixLogs.filter(x => Number(x.student_no) === s.student_no && x.note);
-    if (studentFixes.length > 0) {
-      const recentNotes = studentFixes.slice(-2).map(x => `${x.collection_date}: ${x.note}`);
-      detailParts.push(`<span class="note-badge">บันทึกแก้: ${escapeHtml(recentNotes.join(" / "))}</span>`);
-    }
-
     const grandTotal = baseTotal + interestTotal + violTotal;
 
     return `<tr>
