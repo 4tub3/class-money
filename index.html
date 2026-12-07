@@ -12,7 +12,8 @@
 :root{
   --green:#2f8b5b;--green-deep:#236b46;--green-mid:#70b88b;--green-soft:#e6f5eb;
   --mint:#f4faf6;--ink:#20372a;--muted:#718278;--line:#e1eee5;--white:#fff;
-  --gold-soft:#fff4d9;--gold-ink:#98701c;--shadow:0 12px 34px rgba(42,104,67,.075)
+  --gold-soft:#fff4d9;--gold-ink:#98701c;--red-soft:#fdeceb;--red-ink:#b34b42;
+  --shadow:0 12px 34px rgba(42,104,67,.075)
 }
 *{box-sizing:border-box}
 body{margin:0;background:linear-gradient(180deg,#eff8f1 0,#f8fbf8 260px,#f8fbf8 100%);color:var(--ink);font-family:'Kanit',sans-serif;font-weight:400}
@@ -35,11 +36,11 @@ body{margin:0;background:linear-gradient(180deg,#eff8f1 0,#f8fbf8 260px,#f8fbf8 
 .date-control{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);font-weight:500}
 .date-control input,.rate-control input,.field-input{border:1px solid var(--line);border-radius:12px;padding:10px 13px;background:white;color:var(--ink);font:inherit;outline:none;box-shadow:0 2px 7px rgba(38,90,55,.025)}
 .date-control input:focus,.rate-control input:focus,.field-input:focus,input:focus{border-color:#8bc5a0;box-shadow:0 0 0 3px #e8f6ec}
-.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:34px}
-.stat-card{position:relative;overflow:hidden;background:white;border:1px solid var(--line);border-radius:19px;padding:17px 18px;box-shadow:var(--shadow)}
+.stats-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:34px}
+.stat-card{position:relative;overflow:hidden;background:white;border:1px solid var(--line);border-radius:19px;padding:17px 16px;box-shadow:var(--shadow)}
 .stat-card:after{content:"";position:absolute;width:68px;height:68px;border-radius:50%;right:-23px;top:-25px;background:#f0f8f2}
 .stat-card span{font-size:12px;color:var(--muted);position:relative;z-index:1}
-.stat-card strong{display:block;font-size:24px;margin:6px 0 1px;font-weight:600;position:relative;z-index:1;letter-spacing:-.3px}
+.stat-card strong{display:block;font-size:22px;margin:6px 0 1px;font-weight:600;position:relative;z-index:1;letter-spacing:-.3px}
 .stat-card small{font-size:11px;color:var(--muted);position:relative;z-index:1}
 .stat-green{background:linear-gradient(135deg,#e8f7ed,#f5fbf6);border-color:#d5ebdc}
 .stat-green strong{color:var(--green-deep)}
@@ -58,6 +59,7 @@ body{margin:0;background:linear-gradient(180deg,#eff8f1 0,#f8fbf8 260px,#f8fbf8 
 .button-primary{background:linear-gradient(135deg,#4ca875,#2f8b5b);color:white;box-shadow:0 5px 13px rgba(47,139,91,.17)}
 .button-primary:hover{background:var(--green-deep)}
 .button-soft{background:var(--green-soft);color:var(--green-deep)}
+.button-danger{background:var(--red-soft);color:var(--red-ink);padding:6px 10px;font-size:12px;border-radius:9px}
 .button-ghost{background:transparent;color:var(--muted)}
 .full{width:100%;margin-top:10px}
 .student-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:34px}
@@ -71,7 +73,7 @@ body{margin:0;background:linear-gradient(180deg,#eff8f1 0,#f8fbf8 260px,#f8fbf8 
 .status{white-space:nowrap;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:500}
 .status.paid{background:#e4f5e9;color:#2e8050}
 .status.unpaid{background:var(--gold-soft);color:var(--gold-ink)}
-.status.absent{background:#fdeceb;color:#b34b42}
+.status.absent,.status.expense{background:var(--red-soft);color:var(--red-ink)}
 .panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:21px;margin-top:8px;box-shadow:var(--shadow)}
 .panel-heading{margin-bottom:13px}
 .nav-tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);overflow:auto}
@@ -80,8 +82,15 @@ body{margin:0;background:linear-gradient(180deg,#eff8f1 0,#f8fbf8 260px,#f8fbf8 
 .tab-panel{padding-top:17px}
 .quick-fix-box{background:#f7fbf8;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:18px}
 .quick-fix-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
-.quick-fix-grid label{display:grid;gap:6px;font-size:12px;color:var(--muted)}
+.quick-fix-grid-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end}
+.quick-fix-grid label,.quick-fix-grid-5 label{display:grid;gap:6px;font-size:12px;color:var(--muted)}
+.ledger-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.ledger-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+.ledger-box span{display:block;font-size:12px;color:var(--muted)}
+.ledger-box strong{display:block;font-size:20px;margin-top:4px}
+.section-subhead{font-size:15px;font-weight:600;margin:18px 0 8px;color:var(--ink)}
 .note-badge{display:inline-block;margin-top:4px;font-size:11px;color:var(--green-deep);background:var(--green-soft);padding:2px 8px;border-radius:999px}
+.event-tag{display:inline-block;font-size:11px;color:#236b46;background:#e6f5eb;padding:3px 9px;border-radius:999px;font-weight:500}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}
 th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf2ee;vertical-align:top}
@@ -112,16 +121,16 @@ tbody tr:hover{background:#fbfefb}
  .date-control{width:100%}.date-control input{width:100%}
  .stats-grid{grid-template-columns:repeat(2,1fr);gap:9px}
  .stat-total{grid-column:span 2}
- .stat-card{padding:14px;border-radius:16px}.stat-card strong{font-size:22px}
+ .stat-card{padding:14px;border-radius:16px}.stat-card strong{font-size:20px}
  .toolbar{align-items:flex-start;flex-direction:column}.toolbar-actions{width:100%}
  .student-grid{grid-template-columns:1fr;gap:8px}.student-row{padding:11px 12px}
- .quick-fix-grid{grid-template-columns:1fr}
+ .quick-fix-grid,.quick-fix-grid-5,.ledger-summary{grid-template-columns:1fr}
  .panel{padding:15px;border-radius:17px}.connection{font-size:0;padding:9px}.connection i{width:10px;height:10px}
  .brand strong{font-size:17px}.rate-control{flex:1}.rate-control input{min-width:0;width:75px}
 }
-@media(min-width:761px) and (max-width:1080px){
+@media(min-width:761px) and (max-width:1120px){
  .stats-grid{grid-template-columns:repeat(3,1fr)}.stat-total{grid-column:span 3}
- .quick-fix-grid{grid-template-columns:repeat(2,1fr)}
+ .quick-fix-grid,.quick-fix-grid-5{grid-template-columns:repeat(2,1fr)}
 }
   </style>
 </head>
@@ -163,11 +172,12 @@ tbody tr:hover{background:#fbfefb}
       <section id="appView" class="hidden">
         <div class="page-heading">
           <div><p class="eyebrow">CLASSROOM COLLECTION</p><h1>จัดการเงินห้องเรียน</h1><p class="muted">บันทึกออนไลน์และดูข้อมูลร่วมกันตามสิทธิ์บัญชี (นับดอกเบี้ยเฉพาะวันจันทร์-ศุกร์ เว้นวันเสาร์-อาทิตย์และวันลา พร้อมตั้งค่าเป็น 0 ได้)</p></div>
-          <div class="date-control"><label for="selectedDate">วันที่บันทึก / แก้ไขย้อนหลัง</label><input id="selectedDate" type="date"></div>
+          <div class="date-control"><label for="selectedDate">วันที่บันทึก / แก้ไข / จ่ายล่วงหน้า</label><input id="selectedDate" type="date"></div>
         </div>
 
         <div class="stats-grid">
-          <article class="stat-card stat-total"><span>ยอดรวมทั้งหมดตั้งแต่เริ่มเก็บ</span><strong id="allTimeCollectedAmount">—</strong><small id="allTimeCaption">รวมเงินรายวันทั้งหมดที่เก็บได้แล้ว</small></article>
+          <article class="stat-card stat-total"><span>เงินกองกลางคงเหลือสุทธิ</span><strong id="netBalanceAmount">—</strong><small id="netBalanceCaption">รายรับรวม - รายจ่ายรวม</small></article>
+          <article class="stat-card"><span>ยอดเก็บได้สะสมทั้งหมด</span><strong id="allTimeCollectedAmount">—</strong><small id="allTimeCaption">รวมเงินรายวันทั้งหมดที่เก็บได้แล้ว</small></article>
           <article class="stat-card stat-green"><span>เก็บได้วันนี้</span><strong id="collectedAmount">—</strong><small id="paidCount">—</small></article>
           <article class="stat-card"><span>ยังขาดวันนี้</span><strong id="missingAmount">—</strong><small id="unpaidCount">—</small></article>
           <article class="stat-card"><span>ยอดที่ต้องเก็บวันนี้</span><strong id="expectedAmount">—</strong><small id="rateCaption">กำหนดอัตรารายวัน</small></article>
@@ -175,7 +185,7 @@ tbody tr:hover{background:#fbfefb}
         </div>
 
         <div class="toolbar">
-          <div><h2>รายชื่อนักเรียน</h2><p class="muted">แตะที่แถบรายชื่อเพื่อสลับสถานะ "จ่ายแล้ว / ยังไม่จ่าย" ของวันที่เลือก (หากเช็คย้อนหลัง ยอดค้างและดอกเบี้ยจะคำนวณใหม่ทันที)</p></div>
+          <div><h2>รายชื่อนักเรียน</h2><p class="muted">แตะที่แถบรายชื่อเพื่อสลับสถานะ "จ่ายแล้ว / ยังไม่จ่าย" ของวันที่เลือก</p></div>
           <div class="toolbar-actions">
             <label class="rate-control">เก็บคนละ <input id="dailyRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="เช่น 0 หรือ 10"> บาท</label>
             <button id="saveRateBtn" class="button button-soft">บันทึกอัตราของวันนี้</button>
@@ -187,10 +197,11 @@ tbody tr:hover{background:#fbfefb}
         <div class="student-grid" id="studentGrid"></div>
 
         <section class="panel">
-          <div class="panel-heading"><div><h2>เมนูจัดการ</h2><p class="muted">แก้ไขรายชื่อที่ลืมเช็ค/เช็คผิดย้อนหลัง, ดูยอดค้าง, เช็คชื่อคนลา, บันทึกระเบียบ, ประวัติ และส่งออกข้อมูล</p></div></div>
+          <div class="panel-heading"><div><h2>เมนูจัดการ</h2><p class="muted">บัญชีรายรับ-รายจ่ายและสรุปซุ้มเทศกาล, ยอดค้างรายบุคคล, แก้ไขย้อนหลัง, เช็คชื่อคนลา, บันทึกระเบียบ และส่งออกข้อมูล</p></div></div>
           <div class="nav-tabs">
             <button class="tab active" data-tab="arrears">ยอดค้างรายบุคคล (สุทธิ)</button>
-            <button class="tab" data-tab="fixlog">แก้ยอด / จดลืมเช็คย้อนหลัง</button>
+            <button class="tab" data-tab="ledger">รายรับ-รายจ่าย / ซุ้มเทศกาล</button>
+            <button class="tab" data-tab="fixlog">จ่ายล่วงหน้า / แก้ไขย้อนหลัง</button>
             <button class="tab" data-tab="absences">เช็คชื่อคนลา / ไม่มาเรียน</button>
             <button class="tab" data-tab="violations">บันทึกค่าปรับระเบียบ (รายวัน)</button>
             <button class="tab" data-tab="history">ประวัติรายวัน</button>
@@ -199,11 +210,62 @@ tbody tr:hover{background:#fbfefb}
 
           <div id="arrearsPanel" class="tab-panel"><div id="arrearsContent" class="table-wrap"></div></div>
 
+          <div id="ledgerPanel" class="tab-panel hidden">
+            <div class="ledger-summary">
+              <div class="ledger-box">
+                <span>รายรับรวมทั้งหมด (เงินเก็บห้อง + รายรับซุ้ม/อื่นๆ)</span>
+                <strong id="ledgerTotalIn" style="color:var(--green-deep);">0 บาท</strong>
+              </div>
+              <div class="ledger-box">
+                <span>รายจ่ายห้องรวมทั้งหมด (ทุนซุ้ม + ค่าใช้จ่ายห้อง)</span>
+                <strong id="ledgerTotalOut" style="color:var(--red-ink);">0 บาท</strong>
+              </div>
+              <div class="ledger-box" style="background:var(--mint);">
+                <span>คงเหลือเงินสดจริงในบัญชีห้อง</span>
+                <strong id="ledgerNetBalance" style="color:var(--ink);">0 บาท</strong>
+              </div>
+            </div>
+
+            <div class="quick-fix-box">
+              <p class="muted" style="margin-top:0;margin-bottom:12px;"><strong>บันทึกรายจ่ายเบิกทุน / รายรับขายของซุ้มเทศกาล / ค่าใช้จ่ายห้อง:</strong> หากระบุ <strong>ชื่อเทศกาล/ซุ้ม</strong> ให้ตรงกันทั้งตอนเบิกทุน (รายจ่าย) และตอนขายได้ (รายรับ) ระบบจะคำนวณกำไร-ขาดทุนของงานนั้นให้ทันที</p>
+              <div class="quick-fix-grid-5">
+                <label>วันที่
+                  <input id="txDate" type="date" class="field-input">
+                </label>
+                <label>ประเภท
+                  <select id="txType" class="field-input">
+                    <option value="expense">รายจ่าย / เบิกเงินห้องไปใช้ (-)</option>
+                    <option value="income">รายรับ / เงินขายของเข้าห้อง (+)</option>
+                  </select>
+                </label>
+                <label>เทศกาล / ซุ้ม / หมวดงาน
+                  <input id="txEvent" list="eventSuggestions" type="text" class="field-input" placeholder="เช่น ซุ้มคริสต์มาส / กีฬาสี / ทั่วไป">
+                  <datalist id="eventSuggestions"></datalist>
+                </label>
+                <label>รายการ / รายละเอียด
+                  <input id="txTitle" type="text" class="field-input" placeholder="เช่น ซื้อน้ำแข็ง / ยอดขายซุ้ม">
+                </label>
+                <label>จำนวนเงิน (บาท)
+                  <input id="txAmount" type="number" min="0" step="0.01" inputmode="decimal" class="field-input" placeholder="0.00">
+                </label>
+              </div>
+              <div style="margin-top:12px;">
+                <button id="saveTxBtn" class="button button-primary">บันทึกรายการ</button>
+              </div>
+            </div>
+
+            <h3 class="section-subhead">สรุปยอดแยกตามเทศกาล / ซุ้มขายของ</h3>
+            <div id="eventSummaryContent" class="table-wrap"></div>
+
+            <h3 class="section-subhead">ประวัติรายรับ-รายจ่ายทั้งหมด</h3>
+            <div id="ledgerContent" class="table-wrap"></div>
+          </div>
+
           <div id="fixlogPanel" class="tab-panel hidden">
             <div class="quick-fix-box">
-              <p class="muted" style="margin-top:0;margin-bottom:12px;"><strong>บันทึกแก้ไขย้อนหลัง / จดเพิ่มกรณีลืมเช็คหรือเช็คผิด:</strong> เมื่อเปลี่ยนเป็น "จ่ายแล้ว" ในวันที่ค้าง ระบบจะตัดยอดค้างและหยุดนับดอกเบี้ยของวันนั้นให้ทันที</p>
+              <p class="muted" style="margin-top:0;margin-bottom:12px;"><strong>บันทึกจ่ายล่วงหน้า / แก้ไขย้อนหลัง / จดเพิ่มกรณีลืมเช็ค:</strong> คนที่ถูกบันทึกว่า "จ่ายแล้ว" จะไม่ถูกนับดอกเบี้ยของวันนั้น ส่วนเพื่อนคนอื่นที่จ่ายตามวันปกติจะนับดอกเบี้ยตามเกณฑ์เดิมเมื่อเลยวัน</p>
               <div class="quick-fix-grid">
-                <label>วันที่ต้องการแก้
+                <label>วันที่ (ย้อนหลัง / วันนี้ / ล่วงหน้า)
                   <input id="fixDate" type="date" class="field-input">
                 </label>
                 <label>เลือกนักเรียน
@@ -211,16 +273,16 @@ tbody tr:hover{background:#fbfefb}
                 </label>
                 <label>สถานะการจ่ายเงิน
                   <select id="fixPaidStatus" class="field-input">
-                    <option value="paid">จ่ายแล้ว (ตัดยอดค้าง / ไม่นับดอกเบี้ย)</option>
-                    <option value="unpaid">ยังไม่จ่าย (กลับไปค้าง / นับดอกเบี้ยตามเกณฑ์)</option>
+                    <option value="paid">จ่ายแล้ว (ไม่นับดอกเบี้ยของวันนี้)</option>
+                    <option value="unpaid">ยังไม่จ่าย (นับดอกเบี้ยตามเกณฑ์เมื่อเลยวัน)</option>
                   </select>
                 </label>
-                <label>หมายเหตุ / สาเหตุที่แก้
-                  <input id="fixNote" type="text" class="field-input" placeholder="เช่น เพื่อนลืมเช็ค / เช็คผิด / จ่ายเงินสดตามทีหลัง">
+                <label>หมายเหตุ / สาเหตุ
+                  <input id="fixNote" type="text" class="field-input" placeholder="เช่น ขอจ่ายล่วงหน้า / เพื่อนลืมเช็ค / เช็คผิด">
                 </label>
               </div>
               <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-                <button id="saveFixLogBtn" class="button button-primary">บันทึกการแก้ไขและอัปเดตยอด</button>
+                <button id="saveFixLogBtn" class="button button-primary">บันทึกและอัปเดตยอด</button>
                 <span id="fixCurrentInfo" class="muted"></span>
               </div>
             </div>
@@ -237,8 +299,11 @@ tbody tr:hover{background:#fbfefb}
           </div>
           <div id="historyPanel" class="tab-panel hidden"><div id="historyContent" class="table-wrap"></div></div>
           <div id="exportPanel" class="tab-panel hidden">
-            <p class="muted">ดาวน์โหลดข้อมูลการเก็บเงินทุกวัน รวมสถานะ ยอดค้าง ดอกเบี้ย และค่าปรับระเบียบรายบุคคล</p>
-            <button id="exportBtn" class="button button-primary">ดาวน์โหลดไฟล์ CSV สำหรับ Excel</button>
+            <p class="muted">ดาวน์โหลดข้อมูลสรุปยอดค้างรายบุคคล หรือบัญชีรายรับ-รายจ่ายและกำไรซุ้มเทศกาลเป็นไฟล์ CSV สำหรับ Excel</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button id="exportBtn" class="button button-primary">ดาวน์โหลดสรุปยอดค้าง (CSV)</button>
+              <button id="exportLedgerBtn" class="button button-soft">ดาวน์โหลดบัญชีรายรับ-รายจ่ายและซุ้ม (CSV)</button>
+            </div>
           </div>
         </section>
         <p class="footnote">ข้อมูลจัดเก็บบน Firebase Cloud Firestore (ยอดค้างสะสมต่อเนื่องไม่หมดอายุ)</p>
@@ -271,7 +336,7 @@ const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.
 const formatDateStr = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const roster = ["นายพาทิศ นิยม", "นายวิชยุตม์ เพียรธัญญะการ", "น.ส.ธนัสถา มณีฉาย", "น.ส.ธัญชนก แสงสุข", "น.ส.ปริยาภัทร เรืองอินทร์", "น.ส.ปุณยาพร ยวงรัมย์", "น.ส.พัชรีวรรณ ปรางทอง", "นายกิตติภณ เค้าเจริญ", "นายชุติเทพ เพ็ชรประดับ", "นายปฐวี ปานอุทัย", "น.ส.ศรันยรัตน์ สร้อยสนธิ์", "น.ส.อนัญพร ชาติไกรบัญชา", "นายชยณัฐ ช่างเจรจา", "นายดัสกร แสนหลวง", "นายนพดล วงษ์คํา", "นายพัชรวัฒน์ กัณหา", "นายแทนธนพัทธ์ ดีขุนทด", "นายธนกร มีมาก", "น.ส.มิญชญา วรรณทอง", "นายกลวัชร อุ่นเมือง", "นายธนกร ไกรรักษ์", "น.ส.ณัชชา หมอนอิง", "น.ส.ปาณิศา แปนใจ", "นายเทวินทร์ ปานดำ", "นายพระนาย รักษา", "นายภูวณัฎฐ์ ฮุมโฮม", "นายศิรวิทย์ มีมาเจริญดี", "นายศิวพัชร์ บัวเถื่อน", "นายอิสเรศ พรหมอินทร์", "นายเอกศิษฏ์ สวัสดิพันธ์", "น.ส.จิราธิป ขวัญพงษ์", "น.ส.ชนัญชิตา ปานดำ", "น.ส.ภัทรณิชานันท์ พุ่มยิ้ม", "นายเชิดศักดิ์ อภิชาติ", "น.ส.นันท์นภัส สุสดี", "น.ส.รติมา กล้ากสิกิจ", "น.ส.อาภัสรา ศรีเดช", "น.ส.อาภาภัทร พูลเพิ่ม", "น.ส.ปิ่นมณี ดีเคน"];
 let students=roster.map((full_name,i)=>({student_no:i+1,full_name}));
-let days=[], payments=[], violations=[], absences=[], fixLogs=[], selectedDate=today(), toastTimer, currentUser=null, currentRole=null;
+let days=[], payments=[], violations=[], absences=[], fixLogs=[], transactions=[], selectedDate=today(), toastTimer, currentUser=null, currentRole=null;
 
 function toast(message,error=false){const el=$("toast");el.textContent=message;el.className=`toast show${error?" error":""}`;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className="toast",3200)}
 function setConnection(message,state="online"){$("connection").innerHTML=`<i></i>${message}`;$("connection").className=`connection ${state}`}
@@ -280,12 +345,13 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 function dayByDate(dateStr){return days.find(d=>d.collection_date===dateStr)}
 function currentDay(){return dayByDate(selectedDate)}
 function rateForDay(dateStr=selectedDate){const d=dayByDate(dateStr);return d?.amount_per_student !== undefined && d?.amount_per_student !== "" ? Number(d.amount_per_student) : 0;}
-function fineRateForDay(dateStr=selectedDate){const d=dayByDate(dateStr);return d?.fine_rate !== undefined && d?.fine_rate !== "" ? Number(d.fine_rate) : 0;}
+function fineRateForDay(dateStr=selectedDate){const d=dayByDate(dateStr);return d?.fine_rate !== undefined && d?.fine_rate !== "" ? Number(d.fine_rate) : 5;}
 function paidSet(){return new Set(payments.filter(p=>p.collection_date===selectedDate&&p.is_paid).map(p=>Number(p.student_no)))}
 function absentSetForDate(dateStr){return new Set(absences.filter(a=>a.collection_date===dateStr&&a.is_absent).map(a=>Number(a.student_no)))}
 
 function getDaysOverdue(collectionDateStr, studentNo) {
   const todayStr = today();
+  if (collectionDateStr > todayStr) return 0;
   let current = new Date(collectionDateStr + "T00:00:00");
   const target = new Date(todayStr + "T00:00:00");
 
@@ -320,20 +386,55 @@ function calcAllTimeCollected() {
   return { totalAllDays, paidCountAll, totalDays: days.filter(d => Number(d.amount_per_student) >= 0).length };
 }
 
+function calcLedgerSummary() {
+  const allTime = calcAllTimeCollected();
+  let extraIncome = 0;
+  let totalExpense = 0;
+  transactions.forEach(t => {
+    const amt = Number(t.amount || 0);
+    if (t.type === "income") extraIncome += amt;
+    else if (t.type === "expense") totalExpense += amt;
+  });
+  const totalIn = allTime.totalAllDays + extraIncome;
+  const netBalance = totalIn - totalExpense;
+  return { collectedIncome: allTime.totalAllDays, extraIncome, totalIn, totalExpense, netBalance };
+}
+
+function calcEventSummaries() {
+  const map = new Map();
+  transactions.forEach(t => {
+    const evName = (t.event_name || "").trim() || "ค่าใช้จ่าย / รายรับทั่วไป";
+    if (!map.has(evName)) {
+      map.set(evName, { eventName: evName, spent: 0, revenue: 0, count: 0 });
+    }
+    const item = map.get(evName);
+    const amt = Number(t.amount || 0);
+    if (t.type === "expense") item.spent += amt;
+    else if (t.type === "income") item.revenue += amt;
+    item.count += 1;
+  });
+  return Array.from(map.values()).map(x => ({
+    ...x,
+    profit: x.revenue - x.spent
+  }));
+}
+
 async function loadCloudData(){
   setConnection("กำลังโหลดข้อมูล…","offline");
-  const [daySnap,paySnap,violSnap,absSnap,fixSnap]=await Promise.all([
+  const [daySnap,paySnap,violSnap,absSnap,fixSnap,txSnap]=await Promise.all([
     db.collection("days").get(),
     db.collection("payments").get(),
     db.collection("violations").get(),
     db.collection("absences").get(),
-    db.collection("fix_logs").get().catch(()=>({docs:[]}))
+    db.collection("fix_logs").get().catch(()=>({docs:[]})),
+    db.collection("transactions").get().catch(()=>({docs:[]}))
   ]);
   days=daySnap.docs.map(d=>d.data());
   payments=paySnap.docs.map(d=>d.data());
   violations=violSnap.docs.map(d=>d.data());
   absences=absSnap.docs.map(d=>d.data());
   fixLogs=fixSnap.docs.map(d=>d.data());
+  transactions=txSnap.docs.map(d=>({id:d.id,...d.data()}));
 
   renderAll();
   setConnection("ออนไลน์ • ข้อมูลจาก Cloud Firestore","online");
@@ -341,6 +442,9 @@ async function loadCloudData(){
 
 function renderDashboard(){
   const allTime = calcAllTimeCollected();
+  const ledger = calcLedgerSummary();
+  $("netBalanceAmount").textContent = money(ledger.netBalance);
+  $("netBalanceCaption").textContent = `รับ ${money(ledger.totalIn)} • จ่าย ${money(ledger.totalExpense)}`;
   $("allTimeCollectedAmount").textContent = money(allTime.totalAllDays);
   $("allTimeCaption").textContent = `สะสมจากวันที่บันทึก (${allTime.paidCountAll} รายการ)`;
 
@@ -354,7 +458,7 @@ function renderDashboard(){
   $("studentCount").textContent=students.length;
 
   $("dailyRate").value = currentDay() && currentDay().amount_per_student !== undefined && currentDay().amount_per_student !== "" ? currentDay().amount_per_student : "0";
-  $("fineRateInput").value = currentDay() && currentDay().fine_rate !== undefined && currentDay().fine_rate !== "" ? currentDay().fine_rate : "0";
+  $("fineRateInput").value = currentDay() && currentDay().fine_rate !== undefined && currentDay().fine_rate !== "" ? currentDay().fine_rate : "5";
 
   $("dailyRate").disabled=!canEdit();
   $("saveRateBtn").disabled=!canEdit();
@@ -369,6 +473,99 @@ function renderDashboard(){
       : (isAbsent ? `<span class="status absent">ลา / ไม่มาเรียน</span>` : `<span class="status unpaid">ยังไม่จ่าย</span>`);
     return `<button class="student-row" data-student="${s.student_no}" ${canEdit()?"":"disabled"}><span class="student-name"><span class="student-no">${String(s.student_no).padStart(2,"0")}</span><span class="student-fullname">${escapeHtml(s.full_name)}</span></span>${badge}</button>`
   }).join("");
+}
+
+function renderLedger(){
+  const ledger = calcLedgerSummary();
+  $("ledgerTotalIn").textContent = money(ledger.totalIn);
+  $("ledgerTotalOut").textContent = money(ledger.totalExpense);
+  $("ledgerNetBalance").textContent = money(ledger.netBalance);
+
+  const editable = canEdit();
+  $("txDate").disabled = !editable;
+  $("txType").disabled = !editable;
+  $("txEvent").disabled = !editable;
+  $("txTitle").disabled = !editable;
+  $("txAmount").disabled = !editable;
+  $("saveTxBtn").disabled = !editable;
+
+  const eventSummaries = calcEventSummaries();
+  $("eventSuggestions").innerHTML = eventSummaries
+    .map(ev => `<option value="${escapeHtml(ev.eventName)}"></option>`)
+    .join("");
+
+  $("eventSummaryContent").innerHTML = eventSummaries.length
+    ? `<table>
+        <thead>
+          <tr>
+            <th>เทศกาล / ซุ้ม / งาน</th>
+            <th>เบิกเงินห้องไปใช้ (ทุน)</th>
+            <th>ขายได้ / รายรับเข้า</th>
+            <th>กำไร / ขาดทุนสุทธิ</th>
+            <th>จำนวนรายการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${eventSummaries.map(ev => {
+            const isProfit = ev.profit > 0;
+            const isLoss = ev.profit < 0;
+            const profitText = isProfit ? `+${money(ev.profit)} (กำไร)` : (isLoss ? `-${money(Math.abs(ev.profit))} (ขาดทุน)` : `0 บาท (เท่าทุน)`);
+            const profitColor = isProfit ? "var(--green-deep)" : (isLoss ? "var(--red-ink)" : "var(--muted)");
+            return `<tr>
+              <td><span class="event-tag">${escapeHtml(ev.eventName)}</span></td>
+              <td style="color:var(--red-ink);">${money(ev.spent)}</td>
+              <td style="color:var(--green-deep);">${money(ev.revenue)}</td>
+              <td style="color:${profitColor};font-weight:600;">${profitText}</td>
+              <td>${ev.count} รายการ</td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>`
+    : `<div class="empty">ยังไม่มีรายการซุ้มเทศกาลหรือรายรับ-รายจ่ายเพิ่มเติม</div>`;
+
+  const sorted = [...transactions].sort((a,b) => String(b.tx_date || "").localeCompare(String(a.tx_date || "")) || String(b.created_at_iso || "").localeCompare(String(a.created_at_iso || "")));
+
+  const autoRow = `<tr>
+    <td>อัตโนมัติ</td>
+    <td><span class="status paid">+ รายรับระบบ</span></td>
+    <td><span class="event-tag">เงินเก็บห้องเรียน</span></td>
+    <td>ยอดเก็บเงินห้องเรียนรายวันทั้งหมด (รวมจากหน้าหลัก)</td>
+    <td style="color:var(--green-deep);font-weight:500;">+${money(ledger.collectedIncome)}</td>
+    <td>ระบบคำนวณอัตโนมัติ</td>
+    <td>—</td>
+  </tr>`;
+
+  const manualRows = sorted.map(t => {
+    const isIncome = t.type === "income";
+    const dateLabel = t.tx_date ? new Date(t.tx_date + "T00:00:00").toLocaleDateString("th-TH") : "-";
+    const evName = (t.event_name || "").trim() || "ทั่วไป";
+    return `<tr>
+      <td>${escapeHtml(dateLabel)}</td>
+      <td><span class="status ${isIncome ? "paid" : "expense"}">${isIncome ? "+ รายรับเข้า" : "- เบิกเงินใช้"}</span></td>
+      <td><span class="event-tag">${escapeHtml(evName)}</span></td>
+      <td>${escapeHtml(t.title || "-")}</td>
+      <td style="color:${isIncome ? "var(--green-deep)" : "var(--red-ink)"};font-weight:500;">${isIncome ? "+" : "-"}${money(t.amount)}</td>
+      <td>${escapeHtml(t.created_by_email || "-")}</td>
+      <td>${editable && t.id ? `<button class="button button-danger" data-del-tx="${escapeHtml(t.id)}">ลบ</button>` : "—"}</td>
+    </tr>`;
+  }).join("");
+
+  $("ledgerContent").innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>วันที่</th>
+          <th>ประเภท</th>
+          <th>เทศกาล / ซุ้ม</th>
+          <th>รายการ</th>
+          <th>จำนวนเงิน</th>
+          <th>ผู้บันทึก</th>
+          <th>จัดการ</th>
+        </tr>
+      </thead>
+      <tbody>${autoRow}${manualRows}</tbody>
+    </table>
+  `;
 }
 
 function populateFixControls(){
@@ -388,15 +585,16 @@ function syncFixCurrentInfo(){
   const p = payments.find(x => x.collection_date === fDate && Number(x.student_no) === fNo);
   const isPaid = Boolean(p && p.is_paid);
   const dObj = dayByDate(fDate);
-  const rate = rateForDay(fDate);
-  const fRate = fineRateForDay(fDate);
+  const rate = dObj ? rateForDay(fDate) : Number($("dailyRate")?.value || 0);
+  const fRate = dObj ? fineRateForDay(fDate) : Number($("fineRateInput")?.value ?? 5);
   const overdue = isPaid ? 0 : getDaysOverdue(fDate, fNo);
   const interest = overdue * fRate;
+  const timingLabel = fDate > today() ? " (จ่ายล่วงหน้า • ไม่เก็บดอกเบี้ย)" : "";
 
   if($("fixPaidStatus")) $("fixPaidStatus").value = isPaid ? "paid" : "unpaid";
   if($("fixCurrentInfo")){
     $("fixCurrentInfo").textContent = st
-      ? `สถานะปัจจุบันของเลขที่ ${st.student_no} (${st.full_name}) วันที่ ${fDate}: ${isPaid ? "จ่ายแล้ว" : `ยังไม่จ่าย (ต้น ${rate} บ. + ดอกเบี้ย ${interest} บ. จาก ${overdue} วัน)`}${dObj ? "" : " • ยังไม่มีข้อมูลวันในระบบ"}`
+      ? `สถานะปัจจุบันของเลขที่ ${st.student_no} (${st.full_name}) วันที่ ${fDate}${timingLabel}: ${isPaid ? "จ่ายแล้ว" : `ยังไม่จ่าย (ต้น ${rate} บ. + ดอกเบี้ย ${interest} บ. จาก ${overdue} วัน)`}${dObj ? "" : " • จะใช้เรตปัจจุบันหากบันทึก"}`
       : "";
   }
 }
@@ -412,17 +610,17 @@ function renderFixLogs(){
 
   const sorted = [...fixLogs].sort((a,b) => String(b.updated_at_iso || b.collection_date || "").localeCompare(String(a.updated_at_iso || a.collection_date || "")));
   $("fixLogsContent").innerHTML = sorted.length
-    ? `<table><thead><tr><th>วันที่แก้</th><th>เลขที่ / ชื่อ</th><th>ผลลัพธ์</th><th>หมายเหตุ</th><th>ผู้แก้</th></tr></thead><tbody>${sorted.map(item => {
+    ? `<table><thead><tr><th>วันที่</th><th>เลขที่ / ชื่อ</th><th>ผลลัพธ์</th><th>หมายเหตุ</th><th>ผู้บันทึก</th></tr></thead><tbody>${sorted.map(item => {
         const st = students.find(s => s.student_no === Number(item.student_no));
         return `<tr>
           <td>${escapeHtml(item.collection_date || "")}</td>
           <td>${String(item.student_no || "").padStart(2,"0")} ${escapeHtml(st ? st.full_name : "")}</td>
           <td><span class="status ${item.is_paid ? "paid" : "unpaid"}">${item.is_paid ? "✓ จ่ายแล้ว" : "ยังไม่จ่าย"}</span></td>
-          <td>${escapeHtml(item.note || "แก้ไขย้อนหลัง")}</td>
+          <td>${escapeHtml(item.note || "อัปเดตสถานะ")}</td>
           <td>${escapeHtml(item.updated_by_email || item.updated_by || "-")}</td>
         </tr>`;
       }).join("")}</tbody></table>`
-    : `<div class="empty">ยังไม่มีประวัติการจดบันทึก/แก้ไขย้อนหลัง</div>`;
+    : `<div class="empty">ยังไม่มีประวัติการจ่ายล่วงหน้าหรือแก้ไขย้อนหลัง</div>`;
 }
 
 function renderAbsencesGrid(){
@@ -468,8 +666,9 @@ function renderViolationsTable(){
 }
 
 function renderArrears(){
+  const todayStr = today();
   const rows = students.map(s => {
-    const list = days.filter(d => Number(d.amount_per_student) >= 0 && !payments.some(p => p.collection_date === d.collection_date && Number(p.student_no) === s.student_no && p.is_paid));
+    const list = days.filter(d => d.collection_date <= todayStr && Number(d.amount_per_student) >= 0 && !payments.some(p => p.collection_date === d.collection_date && Number(p.student_no) === s.student_no && p.is_paid));
 
     let baseTotal = 0;
     let interestTotal = 0;
@@ -477,7 +676,7 @@ function renderArrears(){
 
     list.forEach(d => {
       const base = Number(d.amount_per_student || 0);
-      const dayFineRate = d.fine_rate !== undefined && d.fine_rate !== "" ? Number(d.fine_rate) : 0;
+      const dayFineRate = d.fine_rate !== undefined && d.fine_rate !== "" ? Number(d.fine_rate) : 5;
       const overdueDays = getDaysOverdue(d.collection_date, s.student_no);
       const interest = overdueDays * dayFineRate;
       baseTotal += base;
@@ -499,6 +698,13 @@ function renderArrears(){
         detailParts.push(`${dateFormatted} [ค่าปรับระเบียบ: ${sumV}บ.]`);
       }
     });
+
+    const advancePaidDates = payments
+      .filter(p => Number(p.student_no) === s.student_no && p.is_paid && p.collection_date > todayStr)
+      .map(p => p.collection_date);
+    if (advancePaidDates.length > 0) {
+      detailParts.push(`<span class="note-badge">จ่ายล่วงหน้าแล้ว: ${escapeHtml(advancePaidDates.join(", "))}</span>`);
+    }
 
     const studentFixes = fixLogs.filter(x => Number(x.student_no) === s.student_no && x.note);
     if (studentFixes.length > 0) {
@@ -540,19 +746,68 @@ function renderArrears(){
 function renderHistory(){
   const sorted=[...days].sort((a,b)=>b.collection_date.localeCompare(a.collection_date));
   $("historyContent").innerHTML=sorted.length?`<table><thead><tr><th>วันที่</th><th>อัตรา/คน</th><th>ค่าปรับ/วัน</th><th>จ่ายแล้ว</th><th>ยังไม่จ่าย</th><th>เก็บได้</th><th>ยังขาด</th></tr></thead><tbody>${sorted.map(d=>{
-    const paid=payments.filter(p=>p.collection_date===d.collection_date&&p.is_paid).length,rate=Number(d.amount_per_student||0),dayFine=d.fine_rate!==undefined&&d.fine_rate!==""?Number(d.fine_rate):0,collected=paid*rate,missing=(students.length-paid)*rate;
+    const paid=payments.filter(p=>p.collection_date===d.collection_date&&p.is_paid).length,rate=Number(d.amount_per_student||0),dayFine=d.fine_rate!==undefined&&d.fine_rate!==""?Number(d.fine_rate):5,collected=paid*rate,missing=(students.length-paid)*rate;
     return `<tr><td><button class="text-link" data-history-date="${d.collection_date}">${new Date(d.collection_date+"T00:00:00").toLocaleDateString("th-TH")}</button></td><td>${money(rate)}</td><td>${dayFine} บาท</td><td>${paid}</td><td>${students.length-paid}</td><td>${money(collected)}</td><td>${money(missing)}</td></tr>`
   }).join("")}</tbody></table>`:`<div class="empty">ยังไม่มีประวัติการเก็บเงิน</div>`;
 }
 
-function renderAll(){renderDashboard();renderFixLogs();renderAbsencesGrid();renderArrears();renderViolationsTable();renderHistory()}
+function renderAll(){renderDashboard();renderLedger();renderFixLogs();renderAbsencesGrid();renderArrears();renderViolationsTable();renderHistory()}
+
+async function saveTransaction(){
+  if(!canEdit())return toast("บัญชีนี้ไม่มีสิทธิ์แก้ไขข้อมูล",true);
+  const txDate = $("txDate").value || today();
+  const type = $("txType").value;
+  const eventName = $("txEvent").value.trim() || "ทั่วไป";
+  const title = $("txTitle").value.trim();
+  const amount = Number($("txAmount").value);
+
+  if(!title)return toast("กรุณากรอกชื่อรายการ",true);
+  if(!Number.isFinite(amount) || amount <= 0)return toast("กรุณากรอกจำนวนเงินที่มากกว่า 0",true);
+
+  const docData = {
+    tx_date: txDate,
+    type,
+    event_name: eventName,
+    title,
+    amount,
+    created_by: currentUser.uid,
+    created_by_email: currentUser.email || "",
+    created_at_iso: new Date().toISOString(),
+    created_at: firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  try{
+    const ref = await db.collection("transactions").add(docData);
+    transactions.push({id: ref.id, ...docData});
+    $("txTitle").value = "";
+    $("txAmount").value = "";
+    renderAll();
+    toast(type === "income" ? `บันทึกรายรับเข้า (${eventName}) แล้ว` : `บันทึกเบิกเงินห้อง (${eventName}) แล้ว`);
+  }catch(e){
+    console.error(e);
+    toast("บันทึกรายการไม่สำเร็จ ตรวจสอบสิทธิ์ Firestore (transactions)",true);
+  }
+}
+
+async function deleteTransaction(id){
+  if(!canEdit())return toast("บัญชีนี้ไม่มีสิทธิ์แก้ไขข้อมูล",true);
+  try{
+    await db.collection("transactions").doc(id).delete();
+    transactions = transactions.filter(t => t.id !== id);
+    renderAll();
+    toast("ลบรายการแล้ว");
+  }catch(e){
+    console.error(e);
+    toast("ลบรายการไม่สำเร็จ",true);
+  }
+}
 
 async function saveRate(){
   if(!canEdit())return toast("บัญชีนี้ไม่มีสิทธิ์แก้ไขข้อมูล",true);
   const raw=$("dailyRate").value,amount=Number(raw);
   if(raw===""||!Number.isFinite(amount)||amount<0)return toast("กรุณากรอกจำนวนเงินตั้งแต่ 0 ขึ้นไป",true);
 
-  let currentDayData = {...(days.find(d=>d.collection_date===selectedDate) || {collection_date:selectedDate, amount_per_student:amount, fine_rate:0})};
+  let currentDayData = {...(days.find(d=>d.collection_date===selectedDate) || {collection_date:selectedDate, amount_per_student:amount, fine_rate:5})};
   currentDayData.amount_per_student = amount;
   currentDayData.updated_at = firebase.firestore.FieldValue.serverTimestamp();
   currentDayData.updated_by = currentUser.uid;
@@ -584,15 +839,31 @@ async function saveFineRate(){
   }catch(e){console.error(e);toast("บันทึกค่าปรับไม่สำเร็จ ตรวจสอบสิทธิ์ Firestore",true)}
 }
 
+async function ensureDayRecord(dateStr){
+  let dObj = dayByDate(dateStr);
+  if(dObj && dObj.amount_per_student !== undefined && dObj.amount_per_student !== "") return dObj;
+
+  const fallbackRate = Number($("dailyRate")?.value || 0);
+  const fallbackFine = Number($("fineRateInput")?.value ?? 5);
+  const newDay = {
+    collection_date: dateStr,
+    amount_per_student: Number.isFinite(fallbackRate) && fallbackRate >= 0 ? fallbackRate : 0,
+    fine_rate: Number.isFinite(fallbackFine) && fallbackFine >= 0 ? fallbackFine : 5,
+    updated_at: firebase.firestore.FieldValue.serverTimestamp(),
+    updated_by: currentUser.uid
+  };
+  await db.collection("days").doc(dateStr).set(newDay,{merge:true});
+  const idx = days.findIndex(d=>d.collection_date===dateStr);
+  if(idx>=0) days[idx] = {...days[idx], ...newDay}; else days.push(newDay);
+  return dayByDate(dateStr);
+}
+
 async function setPaymentStatus(dateStr, no, nextPaid, noteText=""){
   if(!canEdit())return toast("บัญชีนี้ดูข้อมูลได้อย่างเดียว",true);
-  const dObj = dayByDate(dateStr);
-  if(!dObj || dObj.amount_per_student === undefined || dObj.amount_per_student === ""){
-    return toast(`วันที่ ${dateStr} ยังไม่ได้ตั้งค่าอัตราเก็บเงิน กรุณาตั้งค่าก่อน`,true);
-  }
   const id=`${dateStr}_${no}`;
   const row={collection_date:dateStr,student_no:Number(no),is_paid:Boolean(nextPaid),updated_at:firebase.firestore.FieldValue.serverTimestamp(),updated_by:currentUser.uid};
   try{
+    await ensureDayRecord(dateStr);
     await db.collection("payments").doc(id).set(row,{merge:true});
     const i=payments.findIndex(p=>p.collection_date===dateStr&&Number(p.student_no)===Number(no));
     const localRow={collection_date:dateStr,student_no:Number(no),is_paid:Boolean(nextPaid)};
@@ -614,14 +885,15 @@ async function setPaymentStatus(dateStr, no, nextPaid, noteText=""){
     }
 
     renderAll();
-    toast(nextPaid ? "อัปเดตเป็นจ่ายแล้ว (ตัดยอดค้างและดอกเบี้ยของวันนี้แล้ว)" : "อัปเดตเป็นยังไม่จ่ายแล้ว");
+    const isAdvance = dateStr > today() && nextPaid;
+    toast(isAdvance ? `บันทึกจ่ายล่วงหน้าวันที่ ${dateStr} แล้ว (ไม่เก็บดอกเบี้ย)` : (nextPaid ? "อัปเดตเป็นจ่ายแล้ว (ไม่นับดอกเบี้ยของวันนี้แล้ว)" : "อัปเดตเป็นยังไม่จ่ายแล้ว"));
   }catch(e){console.error(e);toast("บันทึกไม่สำเร็จ ตรวจสอบสิทธิ์ Firestore",true)}
 }
 
 async function togglePayment(no){
   const old=payments.find(p=>p.collection_date===selectedDate&&Number(p.student_no)===no);
   const nextPaid=!(old&&old.is_paid);
-  const note = selectedDate !== today() ? `แก้ไขสถานะย้อนหลัง (${selectedDate})` : "";
+  const note = selectedDate > today() && nextPaid ? `จ่ายล่วงหน้า (${selectedDate})` : (selectedDate !== today() ? `แก้ไขสถานะย้อนหลัง (${selectedDate})` : "");
   await setPaymentStatus(selectedDate, no, nextPaid, note);
 }
 
@@ -630,7 +902,8 @@ async function saveFixLog(){
   const fDate = $("fixDate").value || selectedDate;
   const fNo = Number($("fixStudent").value);
   const nextPaid = $("fixPaidStatus").value === "paid";
-  const note = $("fixNote").value.trim() || (nextPaid ? "จดเพิ่มว่าจ่ายแล้ว / แก้ไขลืมเช็ค" : "แก้ไขสถานะเป็นยังไม่จ่าย");
+  const defaultNote = fDate > today() && nextPaid ? "ขอจ่ายล่วงหน้า" : (nextPaid ? "จดเพิ่มว่าจ่ายแล้ว / แก้ไขลืมเช็ค" : "แก้ไขสถานะเป็นยังไม่จ่าย");
+  const note = $("fixNote").value.trim() || defaultNote;
   await setPaymentStatus(fDate, fNo, nextPaid, note);
   $("fixNote").value = "";
 }
@@ -671,13 +944,14 @@ async function updateViolation(no, field, val){
 }
 
 function exportCsv(){
+  const todayStr = today();
   const rows=[["เลขที่","ชื่อ-นามสกุล","เงินต้นค้างทั้งหมด","ดอกเบี้ยค้างทั้งหมด","ค่าปรับระเบียบทั้งหมด","รวมยอดสุทธิ"]];
   for(const s of students){
-    const list = days.filter(d => Number(d.amount_per_student) >= 0 && !payments.some(p => p.collection_date === d.collection_date && Number(p.student_no) === s.student_no && p.is_paid));
+    const list = days.filter(d => d.collection_date <= todayStr && Number(d.amount_per_student) >= 0 && !payments.some(p => p.collection_date === d.collection_date && Number(p.student_no) === s.student_no && p.is_paid));
     let baseTotal = 0, interestTotal = 0;
     list.forEach(d => {
       baseTotal += Number(d.amount_per_student || 0);
-      const dayFineRate = d.fine_rate !== undefined && d.fine_rate !== "" ? Number(d.fine_rate) : 0;
+      const dayFineRate = d.fine_rate !== undefined && d.fine_rate !== "" ? Number(d.fine_rate) : 5;
       interestTotal += getDaysOverdue(d.collection_date, s.student_no) * dayFineRate;
     });
     const studentViolations = violations.filter(v => Number(v.student_no) === s.student_no);
@@ -693,17 +967,51 @@ function exportCsv(){
   a.href=url;a.download=`class-money-summary-${today()}.csv`;a.click();URL.revokeObjectURL(url);
 }
 
+function exportLedgerCsv(){
+  const ledger = calcLedgerSummary();
+  const eventSummaries = calcEventSummaries();
+  const rows=[
+    ["สรุปตามเทศกาล / ซุ้ม","เบิกเงินห้องไปใช้ (บาท)","ขายได้ / รายรับ (บาท)","กำไร / ขาดทุนสุทธิ (บาท)"],
+    ...eventSummaries.map(ev => [ev.eventName, ev.spent, ev.revenue, ev.profit]),
+    [],
+    ["วันที่","ประเภท","เทศกาล / ซุ้ม","รายการ","จำนวนเงิน (บาท)","ผู้บันทึก"],
+    ["อัตโนมัติ","รายรับจากระบบ","เงินเก็บห้องเรียน","ยอดเก็บเงินห้องเรียนรายวันทั้งหมด",ledger.collectedIncome,"ระบบ"]
+  ];
+  const sorted = [...transactions].sort((a,b) => String(a.tx_date || "").localeCompare(String(b.tx_date || "")));
+  for(const t of sorted){
+    rows.push([
+      t.tx_date || "",
+      t.type === "income" ? "รายรับเข้า" : "เบิกเงินใช้",
+      t.event_name || "ทั่วไป",
+      t.title || "",
+      t.type === "income" ? Number(t.amount || 0) : -Number(t.amount || 0),
+      t.created_by_email || ""
+    ]);
+  }
+  rows.push(["","","","คงเหลือเงินสดจริงในบัญชีห้อง",ledger.netBalance,""]);
+  const csv="\uFEFF"+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=`class-money-ledger-${today()}.csv`;a.click();URL.revokeObjectURL(url);
+}
+
 function bindEvents(){
   $("selectedDate").value=selectedDate;
   $("fixDate").value=selectedDate;
+  $("txDate").value=selectedDate;
   $("selectedDate").addEventListener("change",e=>{
     selectedDate=e.target.value;
     $("fixDate").value=selectedDate;
+    $("txDate").value=selectedDate;
     renderDashboard();renderAbsencesGrid();renderViolationsTable();syncFixCurrentInfo();
   });
   $("fixDate").addEventListener("change",syncFixCurrentInfo);
   $("fixStudent").addEventListener("change",syncFixCurrentInfo);
   $("saveFixLogBtn").addEventListener("click",saveFixLog);
+  $("saveTxBtn").addEventListener("click",saveTransaction);
+  $("ledgerContent").addEventListener("click",e=>{
+    const b=e.target.closest("[data-del-tx]");
+    if(b)deleteTransaction(b.dataset.delTx);
+  });
   $("saveRateBtn").addEventListener("click",saveRate);
   $("saveFineRateBtn").addEventListener("click",saveFineRate);
   $("studentGrid").addEventListener("click",e=>{const b=e.target.closest("[data-student]");if(b&&!b.disabled)togglePayment(Number(b.dataset.student))});
@@ -714,9 +1022,10 @@ function bindEvents(){
     }
   });
   $("exportBtn").addEventListener("click",exportCsv);
+  $("exportLedgerBtn").addEventListener("click",exportLedgerCsv);
   document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{
     document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===btn));
-    ["arrears","fixlog","absences","violations","history","export"].forEach(k=>$(k+"Panel").classList.toggle("hidden",k!==btn.dataset.tab));
+    ["arrears","ledger","fixlog","absences","violations","history","export"].forEach(k=>$(k+"Panel").classList.toggle("hidden",k!==btn.dataset.tab));
   }));
   $("historyContent").addEventListener("click",e=>{
     const b=e.target.closest("[data-history-date]");
@@ -724,6 +1033,7 @@ function bindEvents(){
       selectedDate=b.dataset.historyDate;
       $("selectedDate").value=selectedDate;
       $("fixDate").value=selectedDate;
+      $("txDate").value=selectedDate;
       renderDashboard();renderAbsencesGrid();renderViolationsTable();syncFixCurrentInfo();
       window.scrollTo({top:0,behavior:"smooth"})
     }
@@ -819,6 +1129,7 @@ auth.onAuthStateChanged(user=>{
 bindEvents();
 $("selectedDate").value=selectedDate;
 $("fixDate").value=selectedDate;
+$("txDate").value=selectedDate;
   </script>
 </body>
 </html>
