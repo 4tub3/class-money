@@ -59,6 +59,7 @@ body{margin:0;background:linear-gradient(180deg,#eff8f1 0,#f8fbf8 260px,#f8fbf8 
 .button-primary{background:linear-gradient(135deg,#4ca875,#2f8b5b);color:white;box-shadow:0 5px 13px rgba(47,139,91,.17)}
 .button-primary:hover{background:var(--green-deep)}
 .button-soft{background:var(--green-soft);color:var(--green-deep)}
+.button-edit{background:var(--gold-soft);color:var(--gold-ink);padding:6px 10px;font-size:12px;border-radius:9px}
 .button-danger{background:var(--red-soft);color:var(--red-ink);padding:6px 10px;font-size:12px;border-radius:9px}
 .button-ghost{background:transparent;color:var(--muted)}
 .full{width:100%;margin-top:10px}
@@ -81,6 +82,7 @@ body{margin:0;background:linear-gradient(180deg,#eff8f1 0,#f8fbf8 260px,#f8fbf8 
 .tab.active{color:var(--green-deep);border-color:var(--green);font-weight:500}
 .tab-panel{padding-top:17px}
 .quick-fix-box{background:#f7fbf8;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:18px}
+.quick-fix-box.editing{background:#fffdf6;border-color:#ead9ab}
 .quick-fix-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
 .quick-fix-grid-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end}
 .quick-fix-grid label,.quick-fix-grid-5 label{display:grid;gap:6px;font-size:12px;color:var(--muted)}
@@ -91,6 +93,7 @@ body{margin:0;background:linear-gradient(180deg,#eff8f1 0,#f8fbf8 260px,#f8fbf8 
 .section-subhead{font-size:15px;font-weight:600;margin:18px 0 8px;color:var(--ink)}
 .note-badge{display:inline-block;margin-top:4px;font-size:11px;color:var(--green-deep);background:var(--green-soft);padding:2px 8px;border-radius:999px}
 .event-tag{display:inline-block;font-size:11px;color:#236b46;background:#e6f5eb;padding:3px 9px;border-radius:999px;font-weight:500}
+.action-group{display:inline-flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}
 th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf2ee;vertical-align:top}
@@ -226,8 +229,8 @@ tbody tr:hover{background:#fbfefb}
               </div>
             </div>
 
-            <div class="quick-fix-box">
-              <p class="muted" style="margin-top:0;margin-bottom:12px;"><strong>บันทึกรายจ่ายเบิกทุน / รายรับขายของซุ้มเทศกาล / ค่าใช้จ่ายห้อง:</strong> หากระบุ <strong>ชื่อเทศกาล/ซุ้ม</strong> ให้ตรงกันทั้งตอนเบิกทุน (รายจ่าย) และตอนขายได้ (รายรับ) ระบบจะคำนวณกำไร-ขาดทุนของงานนั้นให้ทันที</p>
+            <div class="quick-fix-box" id="txFormBox">
+              <p class="muted" style="margin-top:0;margin-bottom:12px;" id="txFormHeader"><strong>บันทึกรายจ่ายเบิกทุน / รายรับขายของซุ้มเทศกาล / ค่าใช้จ่ายห้อง:</strong> หากระบุ <strong>ชื่อเทศกาล/ซุ้ม</strong> ให้ตรงกันทั้งตอนเบิกทุน (รายจ่าย) และตอนขายได้ (รายรับ) ระบบจะคำนวณกำไร-ขาดทุนของงานนั้นให้ทันที</p>
               <div class="quick-fix-grid-5">
                 <label>วันที่
                   <input id="txDate" type="date" class="field-input">
@@ -249,8 +252,9 @@ tbody tr:hover{background:#fbfefb}
                   <input id="txAmount" type="number" min="0" step="0.01" inputmode="decimal" class="field-input" placeholder="0.00">
                 </label>
               </div>
-              <div style="margin-top:12px;">
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                 <button id="saveTxBtn" class="button button-primary">บันทึกรายการ</button>
+                <button id="cancelEditTxBtn" type="button" class="button button-ghost hidden">ยกเลิกการแก้ไข</button>
               </div>
             </div>
 
@@ -294,7 +298,7 @@ tbody tr:hover{background:#fbfefb}
             <div class="student-grid" id="absenceGrid" style="margin-top:14px;margin-bottom:10px;"></div>
           </div>
           <div id="violationsPanel" class="tab-panel hidden">
-            <p class="muted">บันทึกความผิดระเบียบรายบุคคลสำหรับวันที่เลือก (เช่น ชุดผิดระเบียบ +10 บาท, เล็บยาว +5 บาท หรืออื่นๆ)</p>
+            <p class="muted">บันทึกความผิดระเบียบรายบุคคลสำหรับวันที่เลือก (พิมพ์ตัวเลขแล้วแตะช่องอื่นเพื่อบันทึกอัตโนมัติ)</p>
             <div id="violationsContent" class="table-wrap"></div>
           </div>
           <div id="historyPanel" class="tab-panel hidden"><div id="historyContent" class="table-wrap"></div></div>
@@ -336,7 +340,7 @@ const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.
 const formatDateStr = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const roster = ["นายพาทิศ นิยม", "นายวิชยุตม์ เพียรธัญญะการ", "น.ส.ธนัสถา มณีฉาย", "น.ส.ธัญชนก แสงสุข", "น.ส.ปริยาภัทร เรืองอินทร์", "น.ส.ปุณยาพร ยวงรัมย์", "น.ส.พัชรีวรรณ ปรางทอง", "นายกิตติภณ เค้าเจริญ", "นายชุติเทพ เพ็ชรประดับ", "นายปฐวี ปานอุทัย", "น.ส.ศรันยรัตน์ สร้อยสนธิ์", "น.ส.อนัญพร ชาติไกรบัญชา", "นายชยณัฐ ช่างเจรจา", "นายดัสกร แสนหลวง", "นายนพดล วงษ์คํา", "นายพัชรวัฒน์ กัณหา", "นายแทนธนพัทธ์ ดีขุนทด", "นายธนกร มีมาก", "น.ส.มิญชญา วรรณทอง", "นายกลวัชร อุ่นเมือง", "นายธนกร ไกรรักษ์", "น.ส.ณัชชา หมอนอิง", "น.ส.ปาณิศา แปนใจ", "นายเทวินทร์ ปานดำ", "นายพระนาย รักษา", "นายภูวณัฎฐ์ ฮุมโฮม", "นายศิรวิทย์ มีมาเจริญดี", "นายศิวพัชร์ บัวเถื่อน", "นายอิสเรศ พรหมอินทร์", "นายเอกศิษฏ์ สวัสดิพันธ์", "น.ส.จิราธิป ขวัญพงษ์", "น.ส.ชนัญชิตา ปานดำ", "น.ส.ภัทรณิชานันท์ พุ่มยิ้ม", "นายเชิดศักดิ์ อภิชาติ", "น.ส.นันท์นภัส สุสดี", "น.ส.รติมา กล้ากสิกิจ", "น.ส.อาภัสรา ศรีเดช", "น.ส.อาภาภัทร พูลเพิ่ม", "น.ส.ปิ่นมณี ดีเคน"];
 let students=roster.map((full_name,i)=>({student_no:i+1,full_name}));
-let days=[], payments=[], violations=[], absences=[], fixLogs=[], transactions=[], selectedDate=today(), toastTimer, currentUser=null, currentRole=null;
+let days=[], payments=[], violations=[], absences=[], fixLogs=[], transactions=[], selectedDate=today(), toastTimer, currentUser=null, currentRole=null, editingTxId=null;
 
 function toast(message,error=false){const el=$("toast");el.textContent=message;el.className=`toast show${error?" error":""}`;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className="toast",3200)}
 function setConnection(message,state="online"){$("connection").innerHTML=`<i></i>${message}`;$("connection").className=`connection ${state}`}
@@ -433,7 +437,7 @@ async function loadCloudData(){
   payments=paySnap.docs.map(d=>d.data());
   violations=violSnap.docs.map(d=>d.data());
   absences=absSnap.docs.map(d=>d.data());
-  fixLogs=fixSnap.docs.map(d=>d.data());
+  fixLogs=fixSnap.docs.map(d=>({id:d.id,...d.data()}));
   transactions=txSnap.docs.map(d=>({id:d.id,...d.data()}));
 
   renderAll();
@@ -546,7 +550,7 @@ function renderLedger(){
       <td>${escapeHtml(t.title || "-")}</td>
       <td style="color:${isIncome ? "var(--green-deep)" : "var(--red-ink)"};font-weight:500;">${isIncome ? "+" : "-"}${money(t.amount)}</td>
       <td>${escapeHtml(t.created_by_email || "-")}</td>
-      <td>${editable && t.id ? `<button class="button button-danger" data-del-tx="${escapeHtml(t.id)}">ลบ</button>` : "—"}</td>
+      <td>${editable && t.id ? `<span class="action-group"><button type="button" class="button button-edit" data-edit-tx="${escapeHtml(t.id)}">แก้ไข</button><button type="button" class="button button-danger" data-del-tx="${escapeHtml(t.id)}">ลบ</button></span>` : "—"}</td>
     </tr>`;
   }).join("");
 
@@ -566,6 +570,36 @@ function renderLedger(){
       <tbody>${autoRow}${manualRows}</tbody>
     </table>
   `;
+}
+
+function startEditTransaction(id){
+  if(!canEdit())return toast("บัญชีนี้ไม่มีสิทธิ์แก้ไขข้อมูล",true);
+  const tx = transactions.find(t => t.id === id);
+  if(!tx)return;
+  editingTxId = id;
+  $("txDate").value = tx.tx_date || selectedDate;
+  $("txType").value = tx.type || "expense";
+  $("txEvent").value = tx.event_name || "";
+  $("txTitle").value = tx.title || "";
+  $("txAmount").value = tx.amount ?? "";
+  $("saveTxBtn").textContent = "บันทึกการแก้ไข";
+  $("cancelEditTxBtn").classList.remove("hidden");
+  $("txFormBox").classList.add("editing");
+  $("txFormHeader").innerHTML = `<strong>กำลังแก้ไขรายการ:</strong> แก้ไขข้อมูลด้านล่างแล้วกด <strong>"บันทึกการแก้ไข"</strong> ได้เลย`;
+  $("txFormBox").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function cancelEditTransaction(){
+  editingTxId = null;
+  $("txDate").value = selectedDate;
+  $("txType").value = "expense";
+  $("txEvent").value = "";
+  $("txTitle").value = "";
+  $("txAmount").value = "";
+  $("saveTxBtn").textContent = "บันทึกรายการ";
+  $("cancelEditTxBtn").classList.add("hidden");
+  $("txFormBox").classList.remove("editing");
+  $("txFormHeader").innerHTML = `<strong>บันทึกรายจ่ายเบิกทุน / รายรับขายของซุ้มเทศกาล / ค่าใช้จ่ายห้อง:</strong> หากระบุ <strong>ชื่อเทศกาล/ซุ้ม</strong> ให้ตรงกันทั้งตอนเบิกทุน (รายจ่าย) และตอนขายได้ (รายรับ) ระบบจะคำนวณกำไร-ขาดทุนของงานนั้นให้ทันที`;
 }
 
 function populateFixControls(){
@@ -610,7 +644,7 @@ function renderFixLogs(){
 
   const sorted = [...fixLogs].sort((a,b) => String(b.updated_at_iso || b.collection_date || "").localeCompare(String(a.updated_at_iso || a.collection_date || "")));
   $("fixLogsContent").innerHTML = sorted.length
-    ? `<table><thead><tr><th>วันที่</th><th>เลขที่ / ชื่อ</th><th>ผลลัพธ์</th><th>หมายเหตุ</th><th>ผู้บันทึก</th></tr></thead><tbody>${sorted.map(item => {
+    ? `<table><thead><tr><th>วันที่</th><th>เลขที่ / ชื่อ</th><th>ผลลัพธ์</th><th>หมายเหตุ</th><th>ผู้บันทึก</th><th>จัดการ</th></tr></thead><tbody>${sorted.map(item => {
         const st = students.find(s => s.student_no === Number(item.student_no));
         return `<tr>
           <td>${escapeHtml(item.collection_date || "")}</td>
@@ -618,6 +652,7 @@ function renderFixLogs(){
           <td><span class="status ${item.is_paid ? "paid" : "unpaid"}">${item.is_paid ? "✓ จ่ายแล้ว" : "ยังไม่จ่าย"}</span></td>
           <td>${escapeHtml(item.note || "อัปเดตสถานะ")}</td>
           <td>${escapeHtml(item.updated_by_email || item.updated_by || "-")}</td>
+          <td>${editable ? `<button type="button" class="button button-edit" data-pick-fix-date="${escapeHtml(item.collection_date || "")}" data-pick-fix-student="${item.student_no}" data-pick-fix-note="${escapeHtml(item.note || "")}">ดึงมาแก้</button>` : "—"}</td>
         </tr>`;
       }).join("")}</tbody></table>`
     : `<div class="empty">ยังไม่มีประวัติการจ่ายล่วงหน้าหรือแก้ไขย้อนหลัง</div>`;
@@ -764,6 +799,31 @@ async function saveTransaction(){
   if(!title)return toast("กรุณากรอกชื่อรายการ",true);
   if(!Number.isFinite(amount) || amount <= 0)return toast("กรุณากรอกจำนวนเงินที่มากกว่า 0",true);
 
+  if(editingTxId){
+    const updateData = {
+      tx_date: txDate,
+      type,
+      event_name: eventName,
+      title,
+      amount,
+      updated_by: currentUser.uid,
+      updated_by_email: currentUser.email || "",
+      updated_at: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    try{
+      await db.collection("transactions").doc(editingTxId).set(updateData, {merge:true});
+      const idx = transactions.findIndex(t => t.id === editingTxId);
+      if(idx >= 0) transactions[idx] = {...transactions[idx], ...updateData};
+      cancelEditTransaction();
+      renderAll();
+      toast("แก้ไขรายการเรียบร้อยแล้ว");
+    }catch(e){
+      console.error(e);
+      toast("แก้ไขรายการไม่สำเร็จ ตรวจสอบสิทธิ์ Firestore",true);
+    }
+    return;
+  }
+
   const docData = {
     tx_date: txDate,
     type,
@@ -793,6 +853,7 @@ async function deleteTransaction(id){
   if(!canEdit())return toast("บัญชีนี้ไม่มีสิทธิ์แก้ไขข้อมูล",true);
   try{
     await db.collection("transactions").doc(id).delete();
+    if(editingTxId === id) cancelEditTransaction();
     transactions = transactions.filter(t => t.id !== id);
     renderAll();
     toast("ลบรายการแล้ว");
@@ -928,7 +989,7 @@ async function updateViolation(no, field, val){
   const id = `${selectedDate}_${no}`;
   let existing = violations.find(v => v.collection_date === selectedDate && Number(v.student_no) === no);
   let data = existing ? {...existing} : { collection_date: selectedDate, student_no: no, uniform_fine: 0, nail_fine: 0, other_fine: 0 };
-  data[field] = Number(val) || 0;
+  data[field] = Math.max(0, Number(val) || 0);
   data.updated_at = firebase.firestore.FieldValue.serverTimestamp();
   data.updated_by = currentUser.uid;
 
@@ -937,6 +998,7 @@ async function updateViolation(no, field, val){
     const idx = violations.findIndex(v => v.collection_date === selectedDate && Number(v.student_no) === no);
     if(idx >= 0) violations[idx] = data; else violations.push(data);
     renderArrears();
+    toast("บันทึกค่าปรับระเบียบแล้ว");
   } catch(e) {
     console.error(e);
     toast("บันทึกค่าปรับระเบียบไม่สำเร็จ", true);
@@ -977,7 +1039,7 @@ function exportLedgerCsv(){
     ["วันที่","ประเภท","เทศกาล / ซุ้ม","รายการ","จำนวนเงิน (บาท)","ผู้บันทึก"],
     ["อัตโนมัติ","รายรับจากระบบ","เงินเก็บห้องเรียน","ยอดเก็บเงินห้องเรียนรายวันทั้งหมด",ledger.collectedIncome,"ระบบ"]
   ];
-  const sorted = [...transactions].sort((a,b) => String(a.tx_date || "").localeCompare(String(b.tx_date || "")));
+  const sorted = [...transactions].sort((a,b) => String(a.tx_date || "").localeCompare(String(a.tx_date || "")));
   for(const t of sorted){
     rows.push([
       t.tx_date || "",
@@ -1001,22 +1063,34 @@ function bindEvents(){
   $("selectedDate").addEventListener("change",e=>{
     selectedDate=e.target.value;
     $("fixDate").value=selectedDate;
-    $("txDate").value=selectedDate;
+    if(!editingTxId) $("txDate").value=selectedDate;
     renderDashboard();renderAbsencesGrid();renderViolationsTable();syncFixCurrentInfo();
   });
   $("fixDate").addEventListener("change",syncFixCurrentInfo);
   $("fixStudent").addEventListener("change",syncFixCurrentInfo);
   $("saveFixLogBtn").addEventListener("click",saveFixLog);
   $("saveTxBtn").addEventListener("click",saveTransaction);
+  $("cancelEditTxBtn").addEventListener("click",cancelEditTransaction);
   $("ledgerContent").addEventListener("click",e=>{
-    const b=e.target.closest("[data-del-tx]");
-    if(b)deleteTransaction(b.dataset.delTx);
+    const editBtn=e.target.closest("[data-edit-tx]");
+    if(editBtn){startEditTransaction(editBtn.dataset.editTx);return;}
+    const delBtn=e.target.closest("[data-del-tx]");
+    if(delBtn)deleteTransaction(delBtn.dataset.delTx);
+  });
+  $("fixLogsContent").addEventListener("click",e=>{
+    const pickBtn=e.target.closest("[data-pick-fix-date]");
+    if(!pickBtn)return;
+    $("fixDate").value=pickBtn.dataset.pickFixDate;
+    $("fixStudent").value=pickBtn.dataset.pickFixStudent;
+    $("fixNote").value=pickBtn.dataset.pickFixNote;
+    syncFixCurrentInfo();
+    toast("ดึงข้อมูลขึ้นมาแล้ว กดเปลี่ยนสถานะแล้วบันทึกทับได้เลย");
   });
   $("saveRateBtn").addEventListener("click",saveRate);
   $("saveFineRateBtn").addEventListener("click",saveFineRate);
   $("studentGrid").addEventListener("click",e=>{const b=e.target.closest("[data-student]");if(b&&!b.disabled)togglePayment(Number(b.dataset.student))});
   $("absenceGrid").addEventListener("click",e=>{const b=e.target.closest("[data-absent-student]");if(b&&!b.disabled)toggleAbsence(Number(b.dataset.absentStudent))});
-  $("violationsContent").addEventListener("input",e=>{
+  $("violationsContent").addEventListener("change",e=>{
     if(e.target.classList.contains("viol-input")){
       updateViolation(Number(e.target.dataset.student), e.target.dataset.field, e.target.value);
     }
@@ -1033,7 +1107,7 @@ function bindEvents(){
       selectedDate=b.dataset.historyDate;
       $("selectedDate").value=selectedDate;
       $("fixDate").value=selectedDate;
-      $("txDate").value=selectedDate;
+      if(!editingTxId) $("txDate").value=selectedDate;
       renderDashboard();renderAbsencesGrid();renderViolationsTable();syncFixCurrentInfo();
       window.scrollTo({top:0,behavior:"smooth"})
     }
