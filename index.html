@@ -1020,7 +1020,6 @@ async function updateViolation(no, field, val){
     const idx = violations.findIndex(v => v.collection_date === selectedDate && Number(v.student_no) === no);
     if(idx >= 0) violations[idx] = data; else violations.push(data);
     renderArrears();
-    toast("บันทึกค่าปรับระเบียบแล้ว");
   } catch(e) {
     console.error(e);
     toast("บันทึกค่าปรับระเบียบไม่สำเร็จ", true);
@@ -1106,7 +1105,6 @@ function bindEvents(){
     $("fixStudent").value=pickBtn.dataset.pickFixStudent;
     $("fixNote").value=pickBtn.dataset.pickFixNote;
     syncFixCurrentInfo();
-    toast("ดึงข้อมูลขึ้นมาแล้ว กดเปลี่ยนสถานะแล้วบันทึกทับได้เลย");
   });
   $("saveRateBtn").addEventListener("click",saveRate);
   $("saveFineRateBtn").addEventListener("click",saveFineRate);
