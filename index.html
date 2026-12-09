@@ -92,6 +92,7 @@ body{margin:0;background:linear-gradient(180deg,#eff8f1 0,#f8fbf8 260px,#f8fbf8 
 .ledger-box strong{display:block;font-size:20px;margin-top:4px}
 .section-subhead{font-size:15px;font-weight:600;margin:18px 0 8px;color:var(--ink)}
 .note-badge{display:inline-block;margin-top:4px;font-size:11px;color:var(--green-deep);background:var(--green-soft);padding:2px 8px;border-radius:999px}
+.cap-badge{display:inline-block;margin-top:4px;font-size:11px;color:var(--gold-ink);background:var(--gold-soft);padding:2px 8px;border-radius:999px;font-weight:500}
 .event-tag{display:inline-block;font-size:11px;color:#236b46;background:#e6f5eb;padding:3px 9px;border-radius:999px;font-weight:500}
 .action-group{display:inline-flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .table-wrap{overflow-x:auto}
@@ -174,7 +175,7 @@ tbody tr:hover{background:#fbfefb}
 
       <section id="appView" class="hidden">
         <div class="page-heading">
-          <div><p class="eyebrow">CLASSROOM COLLECTION</p><h1>จัดการเงินห้องเรียน</h1><p class="muted">บันทึกออนไลน์และดูข้อมูลร่วมกันตามสิทธิ์บัญชี (นับดอกเบี้ยเฉพาะวันจันทร์-ศุกร์ เว้นวันเสาร์-อาทิตย์และวันลา พร้อมตั้งค่าเป็น 0 ได้)</p></div>
+          <div><p class="eyebrow">CLASSROOM COLLECTION</p><h1>จัดการเงินห้องเรียน</h1><p class="muted">บันทึกออนไลน์และดูข้อมูลร่วมกันตามสิทธิ์บัญชี (นับดอกเบี้ยเฉพาะวันจันทร์-ศุกร์ เว้นวันเสาร์-อาทิตย์และวันลา เพดานดอกเบี้ยสูงสุดไม่เกิน 600 บาท/คน)</p></div>
           <div class="date-control"><label for="selectedDate">วันที่บันทึก / แก้ไข / จ่ายล่วงหน้า</label><input id="selectedDate" type="date"></div>
         </div>
 
@@ -267,7 +268,7 @@ tbody tr:hover{background:#fbfefb}
 
           <div id="fixlogPanel" class="tab-panel hidden">
             <div class="quick-fix-box">
-              <p class="muted" style="margin-top:0;margin-bottom:12px;"><strong>บันทึกจ่ายล่วงหน้า / แก้ไขย้อนหลัง / จดเพิ่มกรณีลืมเช็ค:</strong> คนที่ถูกบันทึกว่า "จ่ายแล้ว" จะไม่ถูกนับดอกเบี้ยของวันนั้น ส่วนเพื่อนคนอื่นที่จ่ายตามวันปกติจะนับดอกเบี้ยตามเกณฑ์เดิมเมื่อเลยวัน</p>
+              <p class="muted" style="margin-top:0;margin-bottom:12px;"><strong>บันทึกจ่ายล่วงหน้า / แก้ไขย้อนหลัง / จดเพิ่มกรณีลืมเช็ค:</strong> คนที่ถูกบันทึกว่า "จ่ายแล้ว" จะไม่ถูกนับดอกเบี้ยของวันนั้น ส่วนเพื่อนคนอื่นที่จ่ายตามวันปกติจะนับดอกเบี้ยตามเกณฑ์เดิมเมื่อเลยวัน (ดอกเบี้ยรวมสูงสุดไม่เกิน 600 บาท/คน)</p>
               <div class="quick-fix-grid">
                 <label>วันที่ (ย้อนหลัง / วันนี้ / ล่วงหน้า)
                   <input id="fixDate" type="date" class="field-input">
@@ -335,6 +336,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
+const MAX_INTEREST_CAP = 600;
 const money = n => `${Number(n || 0).toLocaleString("th-TH", {maximumFractionDigits:2})} บาท`;
 const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 const formatDateStr = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -375,6 +377,63 @@ function getDaysOverdue(collectionDateStr, studentNo) {
   }
 
   return Math.max(0, billableDays);
+}
+
+function calcStudentArrears(studentNo) {
+  const todayStr = today();
+  const list = days
+    .filter(d => d.collection_date <= todayStr && Number(d.amount_per_student) >= 0 && !payments.some(p => p.collection_date === d.collection_date && Number(p.student_no) === Number(studentNo) && p.is_paid))
+    .sort((a, b) => a.collection_date.localeCompare(b.collection_date));
+
+  let baseTotal = 0;
+  let rawInterestTotal = 0;
+  let remainingInterestCap = MAX_INTEREST_CAP;
+  const dayItems = [];
+
+  list.forEach(d => {
+    const base = Number(d.amount_per_student || 0);
+    const dayFineRate = d.fine_rate !== undefined && d.fine_rate !== "" ? Number(d.fine_rate) : 5;
+    const overdueDays = getDaysOverdue(d.collection_date, studentNo);
+    const rawInterest = overdueDays * dayFineRate;
+    const appliedInterest = Math.min(rawInterest, remainingInterestCap);
+    remainingInterestCap = Math.max(0, remainingInterestCap - appliedInterest);
+
+    baseTotal += base;
+    rawInterestTotal += rawInterest;
+    dayItems.push({
+      collection_date: d.collection_date,
+      base,
+      dayFineRate,
+      overdueDays,
+      rawInterest,
+      appliedInterest
+    });
+  });
+
+  const interestTotal = Math.min(rawInterestTotal, MAX_INTEREST_CAP);
+  const isCapped = rawInterestTotal >= MAX_INTEREST_CAP;
+
+  const studentViolations = violations.filter(v => Number(v.student_no) === Number(studentNo));
+  let violTotal = 0;
+  const violItems = [];
+  studentViolations.forEach(v => {
+    const sumV = Number(v.uniform_fine || 0) + Number(v.nail_fine || 0) + Number(v.other_fine || 0);
+    if (sumV > 0) {
+      violTotal += sumV;
+      violItems.push({ collection_date: v.collection_date, amount: sumV });
+    }
+  });
+
+  return {
+    baseTotal,
+    rawInterestTotal,
+    interestTotal,
+    isCapped,
+    violTotal,
+    grandTotal: baseTotal + interestTotal + violTotal,
+    dayItems,
+    violItems
+  };
 }
 
 function calcAllTimeCollected() {
@@ -622,13 +681,15 @@ function syncFixCurrentInfo(){
   const rate = dObj ? rateForDay(fDate) : Number($("dailyRate")?.value || 0);
   const fRate = dObj ? fineRateForDay(fDate) : Number($("fineRateInput")?.value ?? 5);
   const overdue = isPaid ? 0 : getDaysOverdue(fDate, fNo);
-  const interest = overdue * fRate;
+  const arrears = calcStudentArrears(fNo);
+  const interest = isPaid ? 0 : Math.min(overdue * fRate, MAX_INTEREST_CAP);
   const timingLabel = fDate > today() ? " (จ่ายล่วงหน้า • ไม่เก็บดอกเบี้ย)" : "";
+  const capText = !isPaid && arrears.isCapped ? ` • ดอกเบี้ยรวมครบเพดาน ${MAX_INTEREST_CAP} บ. แล้ว` : "";
 
   if($("fixPaidStatus")) $("fixPaidStatus").value = isPaid ? "paid" : "unpaid";
   if($("fixCurrentInfo")){
     $("fixCurrentInfo").textContent = st
-      ? `สถานะปัจจุบันของเลขที่ ${st.student_no} (${st.full_name}) วันที่ ${fDate}${timingLabel}: ${isPaid ? "จ่ายแล้ว" : `ยังไม่จ่าย (ต้น ${rate} บ. + ดอกเบี้ย ${interest} บ. จาก ${overdue} วัน)`}${dObj ? "" : " • จะใช้เรตปัจจุบันหากบันทึก"}`
+      ? `สถานะปัจจุบันของเลขที่ ${st.student_no} (${st.full_name}) วันที่ ${fDate}${timingLabel}: ${isPaid ? "จ่ายแล้ว" : `ยังไม่จ่าย (ต้น ${rate} บ. + ดอกเบี้ย ${interest} บ. จาก ${overdue} วัน${capText})`}${dObj ? "" : " • จะใช้เรตปัจจุบันหากบันทึก"}`
       : "";
   }
 }
@@ -703,36 +764,26 @@ function renderViolationsTable(){
 function renderArrears(){
   const todayStr = today();
   const rows = students.map(s => {
-    const list = days.filter(d => d.collection_date <= todayStr && Number(d.amount_per_student) >= 0 && !payments.some(p => p.collection_date === d.collection_date && Number(p.student_no) === s.student_no && p.is_paid));
-
-    let baseTotal = 0;
-    let interestTotal = 0;
+    const { baseTotal, interestTotal, isCapped, violTotal, grandTotal, dayItems, violItems } = calcStudentArrears(s.student_no);
     const detailParts = [];
 
-    list.forEach(d => {
-      const base = Number(d.amount_per_student || 0);
-      const dayFineRate = d.fine_rate !== undefined && d.fine_rate !== "" ? Number(d.fine_rate) : 5;
-      const overdueDays = getDaysOverdue(d.collection_date, s.student_no);
-      const interest = overdueDays * dayFineRate;
-      baseTotal += base;
-      interestTotal += interest;
-      const dateFormatted = new Date(d.collection_date + "T00:00:00").toLocaleDateString("th-TH");
-      detailParts.push(`${dateFormatted} (ต้น ${base} + ดอกเบี้ย ${interest}บ. @${dayFineRate}/วัน)`);
-    });
-
-    const studentViolations = violations.filter(v => Number(v.student_no) === s.student_no);
-    let violTotal = 0;
-    studentViolations.forEach(v => {
-      const uf = Number(v.uniform_fine || 0);
-      const nf = Number(v.nail_fine || 0);
-      const ofine = Number(v.other_fine || 0);
-      const sumV = uf + nf + ofine;
-      if (sumV > 0) {
-        violTotal += sumV;
-        const dateFormatted = new Date(v.collection_date + "T00:00:00").toLocaleDateString("th-TH");
-        detailParts.push(`${dateFormatted} [ค่าปรับระเบียบ: ${sumV}บ.]`);
+    dayItems.forEach(item => {
+      const dateFormatted = new Date(item.collection_date + "T00:00:00").toLocaleDateString("th-TH");
+      if (item.appliedInterest < item.rawInterest) {
+        detailParts.push(`${dateFormatted} (ต้น ${item.base} + ดอกเบี้ย ${item.appliedInterest}บ. [หยุดเพิ่มที่เพดาน ${MAX_INTEREST_CAP}บ.])`);
+      } else {
+        detailParts.push(`${dateFormatted} (ต้น ${item.base} + ดอกเบี้ย ${item.appliedInterest}บ. @${item.dayFineRate}/วัน)`);
       }
     });
+
+    violItems.forEach(v => {
+      const dateFormatted = new Date(v.collection_date + "T00:00:00").toLocaleDateString("th-TH");
+      detailParts.push(`${dateFormatted} [ค่าปรับระเบียบ: ${v.amount}บ.]`);
+    });
+
+    if (isCapped) {
+      detailParts.push(`<span class="cap-badge">ดอกเบี้ยครบเพดานสูงสุด ${MAX_INTEREST_CAP} บ. แล้ว (ไม่เก็บดอกเพิ่ม)</span>`);
+    }
 
     const advancePaidDates = payments
       .filter(p => Number(p.student_no) === s.student_no && p.is_paid && p.collection_date > todayStr)
@@ -741,13 +792,11 @@ function renderArrears(){
       detailParts.push(`<span class="note-badge">จ่ายล่วงหน้าแล้ว: ${escapeHtml(advancePaidDates.join(", "))}</span>`);
     }
 
-    const grandTotal = baseTotal + interestTotal + violTotal;
-
     return `<tr>
       <td>${String(s.student_no).padStart(2,"0")}</td>
       <td>${escapeHtml(s.full_name)}</td>
       <td>${money(baseTotal)}</td>
-      <td style="color:#b34b42;">${money(interestTotal)}</td>
+      <td style="color:#b34b42;">${money(interestTotal)}${isCapped ? `<br><small style="color:var(--gold-ink);">สูงสุด ${MAX_INTEREST_CAP} บ.</small>` : ""}</td>
       <td style="color:#b34b42;">${money(violTotal)}</td>
       <td><strong>${money(grandTotal)}</strong></td>
       <td>${detailParts.join("<br>") || "—"}</td>
@@ -761,7 +810,7 @@ function renderArrears(){
           <th>เลขที่</th>
           <th>ชื่อ-นามสกุล</th>
           <th>เงินต้นค้าง</th>
-          <th>ดอกเบี้ยค้าง</th>
+          <th>ดอกเบี้ยค้าง (สูงสุด ${MAX_INTEREST_CAP} บ.)</th>
           <th>ค่าปรับระเบียบ</th>
           <th>รวมยอดสุทธิ</th>
           <th>รายละเอียด (เว้นเสาร์-อาทิตย์และวันลา)</th>
@@ -1021,22 +1070,9 @@ async function updateViolation(no, field, val){
 }
 
 function exportCsv(){
-  const todayStr = today();
-  const rows=[["เลขที่","ชื่อ-นามสกุล","เงินต้นค้างทั้งหมด","ดอกเบี้ยค้างทั้งหมด","ค่าปรับระเบียบทั้งหมด","รวมยอดสุทธิ"]];
+  const rows=[["เลขที่","ชื่อ-นามสกุล","เงินต้นค้างทั้งหมด","ดอกเบี้ยค้างทั้งหมด (สูงสุด 600 บ.)","ค่าปรับระเบียบทั้งหมด","รวมยอดสุทธิ"]];
   for(const s of students){
-    const list = days.filter(d => d.collection_date <= todayStr && Number(d.amount_per_student) >= 0 && !payments.some(p => p.collection_date === d.collection_date && Number(p.student_no) === s.student_no && p.is_paid));
-    let baseTotal = 0, interestTotal = 0;
-    list.forEach(d => {
-      baseTotal += Number(d.amount_per_student || 0);
-      const dayFineRate = d.fine_rate !== undefined && d.fine_rate !== "" ? Number(d.fine_rate) : 5;
-      interestTotal += getDaysOverdue(d.collection_date, s.student_no) * dayFineRate;
-    });
-    const studentViolations = violations.filter(v => Number(v.student_no) === s.student_no);
-    let violTotal = 0;
-    studentViolations.forEach(v => {
-      violTotal += Number(v.uniform_fine || 0) + Number(v.nail_fine || 0) + Number(v.other_fine || 0);
-    });
-    const grandTotal = baseTotal + interestTotal + violTotal;
+    const { baseTotal, interestTotal, violTotal, grandTotal } = calcStudentArrears(s.student_no);
     rows.push([s.student_no, s.full_name, baseTotal, interestTotal, violTotal, grandTotal]);
   }
   const csv="\uFEFF"+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
