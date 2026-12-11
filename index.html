@@ -19,10 +19,13 @@
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle at top right,#fff3d6 0%,transparent 32%),linear-gradient(180deg,#dff1e5 0,#f4faf6 280px,#f8fbf9 100%);color:var(--ink);font-family:'Kanit',sans-serif;font-weight:400;overflow-x:hidden}
 
-/* เกล็ดหิมะหลากสีชัดๆ ขนาดใหญ่ */
+/* เกล็ดหิมะหลากสีชัดๆ ขนาดใหญ่ (ทั้งชั้นหลังและชั้นหน้า) */
 .snow-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.flake{position:absolute;top:-42px;color:var(--flake-color,#ef233c);font-weight:700;line-height:1;-webkit-text-stroke:.35px rgba(255,255,255,.7);text-shadow:0 3px 9px rgba(15,23,42,.26);animation:snowfall linear infinite;user-select:none}
-.flake.shake-burst{z-index:25;color:var(--flake-color,#ef233c);font-weight:700;line-height:1;-webkit-text-stroke:.45px rgba(255,255,255,.8);text-shadow:0 4px 11px rgba(15,23,42,.32);animation:shakeFall var(--dur, 3.2s) cubic-bezier(.25,.46,.45,.94) forwards}
+.front-snow-layer{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
+.flake{position:absolute;top:-42px;color:var(--flake-color,#ef233c);font-weight:700;line-height:1;-webkit-text-stroke:.35px rgba(255,255,255,.75);text-shadow:0 3px 9px rgba(15,23,42,.26);animation:snowfall linear infinite;user-select:none}
+.flake.front-flake{opacity:.92;-webkit-text-stroke:.45px rgba(255,255,255,.85);text-shadow:0 4px 12px rgba(15,23,42,.3)}
+.flake.shake-burst{z-index:22;color:var(--flake-color,#ef233c);font-weight:700;line-height:1;-webkit-text-stroke:.45px rgba(255,255,255,.85);text-shadow:0 4px 11px rgba(15,23,42,.32);animation:shakeFall var(--dur, 3.2s) cubic-bezier(.25,.46,.45,.94) forwards}
+.flake.front-burst{z-index:26}
 @keyframes snowfall{
   0%{transform:translate3d(0,-18px,0) rotate(0deg);opacity:0}
   10%{opacity:1}
@@ -203,6 +206,12 @@ tbody tr:hover{background:#fbfefb}
     <span class="flake" style="--flake-color:#06b6d4;left:90%;font-size:31px;animation-duration:11.8s;animation-delay:-1.5s;">❆</span>
   </div>
 
+  <div id="frontSnowLayer" class="front-snow-layer" aria-hidden="true">
+    <span class="flake front-flake" style="--flake-color:#ef233c;left:12%;font-size:27px;animation-duration:11.5s;animation-delay:-2.5s;">❅</span>
+    <span class="flake front-flake" style="--flake-color:#0077b6;left:46%;font-size:29px;animation-duration:13.2s;animation-delay:-6.5s;">❄</span>
+    <span class="flake front-flake" style="--flake-color:#10b981;left:82%;font-size:26px;animation-duration:10.8s;animation-delay:-4.2s;">❆</span>
+  </div>
+
   <div id="popLayer" class="pop-layer" aria-hidden="true"></div>
 
   <div class="xmas-corner" aria-hidden="true">
@@ -268,7 +277,7 @@ tbody tr:hover{background:#fbfefb}
         <div class="login-card">
           <div class="login-icon">฿</div>
           <h1>เข้าสู่ระบบ Class Money 🎄</h1>
-          <p class="muted">ใช้บัญชีที่ผู้ดูแลระบบเพิ่มไว้เท่านั้น • เขย่าเครื่องเพื่อเรียกหิมะหลากสีตามจังหวะได้</p>
+          <p class="muted">ใช้บัญชีที่ผู้ดูแลระบบเพิ่มไว้เท่านั้น • เขย่าเครื่องเพื่อเรียกหิมะหลากสีทั้งด้านหน้าและด้านหลังได้</p>
           <form id="loginForm">
             <label>อีเมล<input id="loginEmail" type="email" autocomplete="username" required placeholder="name@example.com"></label>
             <label>รหัสผ่าน
@@ -468,15 +477,20 @@ let lastShakeAt = 0;
 let lastAccel = null;
 
 function spawnShakeSnow(intensity=1, tiltX=0){
-  const layer = $("snowLayer");
-  if(!layer)return;
+  const backLayer = $("snowLayer");
+  const frontLayer = $("frontSnowLayer");
+  if(!backLayer && !frontLayer)return;
   const clamped = Math.max(0.65, Math.min(2.2, intensity));
   const count = Math.round(28 * clamped);
   const baseTilt = Math.max(-75, Math.min(75, tiltX * 9));
 
   for(let i = 0; i < count; i++){
+    const isFront = (i % 4 === 0) && frontLayer;
+    const host = isFront ? frontLayer : backLayer;
+    if(!host)continue;
+
     const el = document.createElement("span");
-    el.className = "flake shake-burst";
+    el.className = isFront ? "flake shake-burst front-burst" : "flake shake-burst";
     el.textContent = FLAKE_CHARS[i % FLAKE_CHARS.length];
     const color = RAINBOW_SNOW_COLORS[i % RAINBOW_SNOW_COLORS.length];
     el.style.setProperty("--flake-color", color);
@@ -489,7 +503,7 @@ function spawnShakeSnow(intensity=1, tiltX=0){
     el.style.setProperty("--dur", dur);
     el.style.setProperty("--drift", `${drift}px`);
     el.style.setProperty("--spin", `${spin}deg`);
-    layer.appendChild(el);
+    host.appendChild(el);
     setTimeout(() => el.remove(), Math.ceil(durSec * 1000) + 120);
   }
 }
