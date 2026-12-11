@@ -19,14 +19,20 @@
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle at top right,#fff3d6 0%,transparent 32%),linear-gradient(180deg,#dff1e5 0,#f4faf6 280px,#f8fbf9 100%);color:var(--ink);font-family:'Kanit',sans-serif;font-weight:400;overflow-x:hidden}
 
-/* เกล็ดหิมะตกแบบพอดีๆ */
+/* เกล็ดหิมะเห็นชัดขึ้นทั้งตกปกติและตอนเขย่า */
 .snow-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.flake{position:absolute;top:-24px;color:#fff;text-shadow:0 2px 5px rgba(24,96,61,.24);animation:snowfall linear infinite;user-select:none}
+.flake{position:absolute;top:-28px;color:#ffffff;-webkit-text-stroke:1px rgba(18,108,68,.38);text-shadow:0 3px 8px rgba(15,82,50,.38),0 0 12px rgba(255,255,255,.95);animation:snowfall linear infinite;user-select:none}
+.flake.shake-burst{z-index:25;color:#ffffff;-webkit-text-stroke:1.2px rgba(16,112,72,.45);text-shadow:0 4px 10px rgba(14,76,46,.45),0 0 14px #ffffff;animation:shakeFall var(--dur, 1.35s) cubic-bezier(.22,.8,.36,1) forwards}
 @keyframes snowfall{
-  0%{transform:translate3d(0,-12px,0) rotate(0deg);opacity:0}
-  12%{opacity:.85}
-  88%{opacity:.85}
-  100%{transform:translate3d(20px,105vh,0) rotate(360deg);opacity:0}
+  0%{transform:translate3d(0,-14px,0) rotate(0deg);opacity:0}
+  12%{opacity:.96}
+  88%{opacity:.96}
+  100%{transform:translate3d(22px,105vh,0) rotate(360deg);opacity:0}
+}
+@keyframes shakeFall{
+  0%{transform:translate3d(0,-20px,0) rotate(0deg) scale(.9);opacity:0}
+  10%{opacity:1}
+  100%{transform:translate3d(var(--drift, 32px),105vh,0) rotate(var(--spin, 340deg)) scale(1.14);opacity:0}
 }
 
 /* เอฟเฟกต์เด้งตอนกดปุ่ม (ไวขึ้นและเบาลง) */
@@ -55,13 +61,13 @@ body{margin:0;background:radial-gradient(circle at top right,#fff3d6 0%,transpar
 .xmas-corner{position:fixed;right:12px;bottom:10px;z-index:2;pointer-events:none;display:flex;align-items:flex-end;gap:6px;filter:drop-shadow(0 8px 16px rgba(15,48,32,.16));user-select:none}
 
 .app-shell{position:relative;z-index:1;max-width:1180px;margin:auto;padding:0 26px 76px}
-.topbar{min-height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(196,225,206,.95);margin-bottom:30px;padding-top:4px}
+.topbar{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(196,225,206,.95);margin-bottom:30px;padding-top:4px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
 .brand-mark,.login-icon{position:relative;width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#258556,#134e31);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:600;box-shadow:0 8px 18px rgba(28,107,69,.24);border:2px solid #ffd369}
 .brand-mark::after,.login-icon::after{content:"🎄";position:absolute;bottom:-8px;right:-9px;font-size:16px}
 .brand strong{display:block;font-size:19px;line-height:1.2;letter-spacing:.1px}
 .brand small{display:block;color:var(--muted);font-size:12px}
-.top-actions{display:flex;align-items:center;gap:14px}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .connection{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;background:#fff;padding:8px 12px;border:1px solid var(--line);border-radius:30px}
 .connection i{width:8px;height:8px;background:#c6cfc9;border-radius:50%}
 .connection.online i{background:#22a05b;box-shadow:0 0 0 3px #e2f5ea}
@@ -184,13 +190,15 @@ tbody tr:hover{background:#fbfefb}
   </style>
 </head>
 <body>
-  <div class="snow-layer" aria-hidden="true">
-    <span class="flake" style="left:8%;font-size:14px;animation-duration:9.5s;animation-delay:0s;">❄</span>
-    <span class="flake" style="left:24%;font-size:17px;animation-duration:12s;animation-delay:-3s;">❅</span>
-    <span class="flake" style="left:42%;font-size:13px;animation-duration:10.5s;animation-delay:-6s;">❄</span>
-    <span class="flake" style="left:61%;font-size:16px;animation-duration:13s;animation-delay:-2s;">❆</span>
-    <span class="flake" style="left:78%;font-size:14px;animation-duration:11s;animation-delay:-7s;">❄</span>
-    <span class="flake" style="left:92%;font-size:17px;animation-duration:12.5s;animation-delay:-4s;">❅</span>
+  <div id="snowLayer" class="snow-layer" aria-hidden="true">
+    <span class="flake" style="left:6%;font-size:16px;animation-duration:9.5s;animation-delay:0s;">❄</span>
+    <span class="flake" style="left:16%;font-size:19px;animation-duration:12s;animation-delay:-3s;">❅</span>
+    <span class="flake" style="left:28%;font-size:15px;animation-duration:10.5s;animation-delay:-6s;">❄</span>
+    <span class="flake" style="left:40%;font-size:20px;animation-duration:13s;animation-delay:-2s;">❆</span>
+    <span class="flake" style="left:52%;font-size:16px;animation-duration:11s;animation-delay:-7s;">❄</span>
+    <span class="flake" style="left:65%;font-size:19px;animation-duration:12.5s;animation-delay:-4s;">❅</span>
+    <span class="flake" style="left:78%;font-size:15px;animation-duration:10s;animation-delay:-5s;">❄</span>
+    <span class="flake" style="left:90%;font-size:20px;animation-duration:11.8s;animation-delay:-1.5s;">❆</span>
   </div>
 
   <div id="popLayer" class="pop-layer" aria-hidden="true"></div>
@@ -258,7 +266,7 @@ tbody tr:hover{background:#fbfefb}
         <div class="login-card">
           <div class="login-icon">฿</div>
           <h1>เข้าสู่ระบบ Class Money 🎄</h1>
-          <p class="muted">ใช้บัญชีที่ผู้ดูแลระบบเพิ่มไว้เท่านั้น</p>
+          <p class="muted">ใช้บัญชีที่ผู้ดูแลระบบเพิ่มไว้เท่านั้น • เขย่าเครื่องเพื่อเรียกหิมะตามจังหวะได้</p>
           <form id="loginForm">
             <label>อีเมล<input id="loginEmail" type="email" autocomplete="username" required placeholder="name@example.com"></label>
             <label>รหัสผ่าน
@@ -451,7 +459,67 @@ let students=roster.map((full_name,i)=>({student_no:i+1,full_name}));
 let days=[], payments=[], violations=[], absences=[], fixLogs=[], transactions=[], selectedDate=today(), toastTimer, currentUser=null, currentRole=null, editingTxId=null;
 
 const XMAS_ICONS = ["🎅", "🎄", "☃️", "🎁", "❄️"];
+const FLAKE_CHARS = ["❄", "❅", "❆"];
 let xmasPopIdx = 0;
+let lastShakeAt = 0;
+let lastAccel = null;
+
+function spawnShakeSnow(intensity=1, tiltX=0){
+  const layer = $("snowLayer");
+  if(!layer)return;
+  const clamped = Math.max(0.65, Math.min(2.4, intensity));
+  const count = Math.round(30 * clamped);
+  const baseTilt = Math.max(-90, Math.min(90, tiltX * 12));
+
+  for(let i = 0; i < count; i++){
+    const el = document.createElement("span");
+    el.className = "flake shake-burst";
+    el.textContent = FLAKE_CHARS[i % FLAKE_CHARS.length];
+    el.style.left = `${Math.round(Math.random() * 98) + 1}%`;
+    el.style.fontSize = `${Math.round(Math.random() * 11) + 16}px`;
+    const dur = (Math.random() * 0.65 + (1.3 / Math.sqrt(clamped))).toFixed(2) + "s";
+    const drift = Math.round(baseTilt + (Math.random() - 0.5) * 110);
+    const spin = Math.round((Math.random() > 0.5 ? 1 : -1) * (200 + Math.random() * 280));
+    el.style.setProperty("--dur", dur);
+    el.style.setProperty("--drift", `${drift}px`);
+    el.style.setProperty("--spin", `${spin}deg`);
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+  }
+}
+
+function handleDeviceMotion(e){
+  const acc = e.accelerationIncludingGravity || e.acceleration;
+  if(!acc)return;
+  const x = acc.x || 0, y = acc.y || 0, z = acc.z || 0;
+  if(lastAccel){
+    const delta = Math.abs(x - lastAccel.x) + Math.abs(y - lastAccel.y) + Math.abs(z - lastAccel.z);
+    const now = Date.now();
+    if(delta > 16 && now - lastShakeAt > 320){
+      lastShakeAt = now;
+      const intensity = (delta - 12) / 14;
+      spawnShakeSnow(intensity, x);
+    }
+  }
+  lastAccel = {x, y, z};
+}
+
+function initShakeSensor(){
+  if(typeof window.DeviceMotionEvent !== "undefined"){
+    if(typeof DeviceMotionEvent.requestPermission === "function"){
+      document.addEventListener("pointerdown", function reqMotionOnce(){
+        DeviceMotionEvent.requestPermission().then(res => {
+          if(res === "granted"){
+            window.addEventListener("devicemotion", handleDeviceMotion, {passive:true});
+          }
+        }).catch(() => {});
+        document.removeEventListener("pointerdown", reqMotionOnce);
+      }, {once:true});
+    } else {
+      window.addEventListener("devicemotion", handleDeviceMotion, {passive:true});
+    }
+  }
+}
 
 function spawnXmasPop(clientX, clientY, customIcon=null){
   const layer = $("popLayer");
@@ -1401,6 +1469,7 @@ auth.onAuthStateChanged(user=>{
   }
 });
 bindEvents();
+initShakeSensor();
 $("selectedDate").value=selectedDate;
 $("fixDate").value=selectedDate;
 $("txDate").value=selectedDate;
