@@ -19,20 +19,20 @@
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle at top right,#fff3d6 0%,transparent 32%),linear-gradient(180deg,#dff1e5 0,#f4faf6 280px,#f8fbf9 100%);color:var(--ink);font-family:'Kanit',sans-serif;font-weight:400;overflow-x:hidden}
 
-/* เกล็ดหิมะสีๆ น่ารักๆ เห็นชัดและตกนุ่มๆ */
+/* เกล็ดหิมะสีสดชัดๆ เห็นชัดและตกนุ่มๆ */
 .snow-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.flake{position:absolute;top:-28px;color:var(--flake-color,#ff8fab);-webkit-text-stroke:.8px rgba(255,255,255,.85);text-shadow:0 3px 8px rgba(24,56,42,.22),0 0 10px rgba(255,255,255,.9);animation:snowfall linear infinite;user-select:none}
-.flake.shake-burst{z-index:25;color:var(--flake-color,#ff758f);-webkit-text-stroke:1px rgba(255,255,255,.95);text-shadow:0 4px 10px rgba(20,50,36,.26),0 0 12px rgba(255,255,255,.95);animation:shakeFall var(--dur, 3.2s) cubic-bezier(.25,.46,.45,.94) forwards}
+.flake{position:absolute;top:-28px;color:var(--flake-color,#e11d48);-webkit-text-stroke:.7px rgba(255,255,255,.92);text-shadow:0 2px 6px rgba(15,23,42,.28),0 0 8px rgba(255,255,255,.75);animation:snowfall linear infinite;user-select:none}
+.flake.shake-burst{z-index:25;color:var(--flake-color,#e11d48);-webkit-text-stroke:.9px rgba(255,255,255,.98);text-shadow:0 3px 8px rgba(15,23,42,.34),0 0 10px rgba(255,255,255,.85);animation:shakeFall var(--dur, 3.2s) cubic-bezier(.25,.46,.45,.94) forwards}
 @keyframes snowfall{
   0%{transform:translate3d(0,-14px,0) rotate(0deg);opacity:0}
-  12%{opacity:.96}
-  88%{opacity:.96}
+  12%{opacity:.98}
+  88%{opacity:.98}
   100%{transform:translate3d(22px,105vh,0) rotate(360deg);opacity:0}
 }
 @keyframes shakeFall{
   0%{transform:translate3d(0,-16px,0) rotate(0deg) scale(.92);opacity:0}
   12%{opacity:1}
-  88%{opacity:.96}
+  88%{opacity:.98}
   100%{transform:translate3d(var(--drift, 36px),105vh,0) rotate(var(--spin, 260deg)) scale(1.08);opacity:0}
 }
 
@@ -193,14 +193,14 @@ tbody tr:hover{background:#fbfefb}
 </head>
 <body>
   <div id="snowLayer" class="snow-layer" aria-hidden="true">
-    <span class="flake" style="--flake-color:#ff758f;left:6%;font-size:16px;animation-duration:9.5s;animation-delay:0s;">❄</span>
-    <span class="flake" style="--flake-color:#38bdf8;left:16%;font-size:19px;animation-duration:12s;animation-delay:-3s;">❅</span>
-    <span class="flake" style="--flake-color:#fbbf24;left:28%;font-size:15px;animation-duration:10.5s;animation-delay:-6s;">❄</span>
-    <span class="flake" style="--flake-color:#34d399;left:40%;font-size:20px;animation-duration:13s;animation-delay:-2s;">❆</span>
-    <span class="flake" style="--flake-color:#c084fc;left:52%;font-size:16px;animation-duration:11s;animation-delay:-7s;">❄</span>
-    <span class="flake" style="--flake-color:#fb7185;left:65%;font-size:19px;animation-duration:12.5s;animation-delay:-4s;">❅</span>
-    <span class="flake" style="--flake-color:#2dd4bf;left:78%;font-size:15px;animation-duration:10s;animation-delay:-5s;">❄</span>
-    <span class="flake" style="--flake-color:#f59e0b;left:90%;font-size:20px;animation-duration:11.8s;animation-delay:-1.5s;">❆</span>
+    <span class="flake" style="--flake-color:#e11d48;left:6%;font-size:17px;animation-duration:9.5s;animation-delay:0s;">❄</span>
+    <span class="flake" style="--flake-color:#0284c7;left:16%;font-size:20px;animation-duration:12s;animation-delay:-3s;">❅</span>
+    <span class="flake" style="--flake-color:#eab308;left:28%;font-size:16px;animation-duration:10.5s;animation-delay:-6s;">❄</span>
+    <span class="flake" style="--flake-color:#059669;left:40%;font-size:21px;animation-duration:13s;animation-delay:-2s;">❆</span>
+    <span class="flake" style="--flake-color:#9333ea;left:52%;font-size:17px;animation-duration:11s;animation-delay:-7s;">❄</span>
+    <span class="flake" style="--flake-color:#ea580c;left:65%;font-size:20px;animation-duration:12.5s;animation-delay:-4s;">❅</span>
+    <span class="flake" style="--flake-color:#db2777;left:78%;font-size:16px;animation-duration:10s;animation-delay:-5s;">❄</span>
+    <span class="flake" style="--flake-color:#0891b2;left:90%;font-size:21px;animation-duration:11.8s;animation-delay:-1.5s;">❆</span>
   </div>
 
   <div id="popLayer" class="pop-layer" aria-hidden="true"></div>
@@ -268,7 +268,7 @@ tbody tr:hover{background:#fbfefb}
         <div class="login-card">
           <div class="login-icon">฿</div>
           <h1>เข้าสู่ระบบ Class Money 🎄</h1>
-          <p class="muted">ใช้บัญชีที่ผู้ดูแลระบบเพิ่มไว้เท่านั้น • เขย่าเครื่องเพื่อเรียกหิมะสีๆ ตามจังหวะได้</p>
+          <p class="muted">ใช้บัญชีที่ผู้ดูแลระบบเพิ่มไว้เท่านั้น • เขย่าเครื่องเพื่อเรียกหิมะสีสดๆ ตามจังหวะได้</p>
           <form id="loginForm">
             <label>อีเมล<input id="loginEmail" type="email" autocomplete="username" required placeholder="name@example.com"></label>
             <label>รหัสผ่าน
@@ -462,7 +462,7 @@ let days=[], payments=[], violations=[], absences=[], fixLogs=[], transactions=[
 
 const XMAS_ICONS = ["🎅", "🎄", "☃️", "🎁", "❄️"];
 const FLAKE_CHARS = ["❄", "❅", "❆"];
-const CUTE_SNOW_COLORS = ["#ff758f", "#38bdf8", "#fbbf24", "#34d399", "#c084fc", "#fb923c", "#2dd4bf", "#f472b6"];
+const VIVID_SNOW_COLORS = ["#e11d48", "#0284c7", "#eab308", "#059669", "#9333ea", "#ea580c", "#db2777", "#0891b2"];
 let xmasPopIdx = 0;
 let lastShakeAt = 0;
 let lastAccel = null;
@@ -478,10 +478,10 @@ function spawnShakeSnow(intensity=1, tiltX=0){
     const el = document.createElement("span");
     el.className = "flake shake-burst";
     el.textContent = FLAKE_CHARS[i % FLAKE_CHARS.length];
-    const color = CUTE_SNOW_COLORS[(i + Math.floor(Math.random() * CUTE_SNOW_COLORS.length)) % CUTE_SNOW_COLORS.length];
+    const color = VIVID_SNOW_COLORS[(i + Math.floor(Math.random() * VIVID_SNOW_COLORS.length)) % VIVID_SNOW_COLORS.length];
     el.style.setProperty("--flake-color", color);
     el.style.left = `${Math.round(Math.random() * 98) + 1}%`;
-    el.style.fontSize = `${Math.round(Math.random() * 10) + 16}px`;
+    el.style.fontSize = `${Math.round(Math.random() * 10) + 17}px`;
     const durSec = Math.random() * 1.45 + (2.75 / Math.pow(clamped, 0.25));
     const dur = durSec.toFixed(2) + "s";
     const drift = Math.round(baseTilt + (Math.random() - 0.5) * 95);
