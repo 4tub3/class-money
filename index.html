@@ -19,7 +19,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle at top right,#fff3d6 0%,transparent 32%),linear-gradient(180deg,#dff1e5 0,#f4faf6 280px,#f8fbf9 100%);color:var(--ink);font-family:'Kanit',sans-serif;font-weight:400;overflow-x:hidden}
 
-/* เกล็ดหิมะตกหนักแบบเว่อๆ */
+/* เกล็ดหิมะตกหนัก */
 .snow-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .flake{position:absolute;top:-28px;color:#fff;text-shadow:0 2px 6px rgba(24,96,61,.28);animation:snowfall linear infinite;user-select:none}
 @keyframes snowfall{
@@ -28,6 +28,22 @@ body{margin:0;background:radial-gradient(circle at top right,#fff3d6 0%,transpar
   50%{transform:translate3d(-18px,52vh,0) rotate(180deg) scale(1.05)}
   90%{opacity:.9}
   100%{transform:translate3d(26px,106vh,0) rotate(360deg) scale(.95);opacity:0}
+}
+
+/* ลูกเล่นเวลากดปุ่ม แล้วมีของโผล่ขึ้นมา */
+.pop-layer{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.xmas-pop{position:fixed;transform:translate(-50%,-50%) scale(.5);font-size:28px;animation:xmasPopAnim .95s cubic-bezier(.2,.85,.3,1.2) forwards;filter:drop-shadow(0 6px 12px rgba(0,0,0,.16));user-select:none}
+.xmas-pop-tag{position:fixed;transform:translate(-50%,-50%);background:rgba(22,56,39,.92);color:#fff4cc;border:1px solid #ffd466;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap;animation:xmasTagAnim .95s ease-out forwards;box-shadow:0 6px 14px rgba(0,0,0,.15);user-select:none}
+@keyframes xmasPopAnim{
+  0%{opacity:0;transform:translate(-50%,-35%) scale(.4) rotate(-15deg)}
+  25%{opacity:1;transform:translate(-50%,-75%) scale(1.22) rotate(8deg)}
+  75%{opacity:1;transform:translate(calc(-50% + var(--dx, 14px)),-115%) scale(1.05) rotate(-6deg)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx, 20px)),-145%) scale(.8) rotate(12deg)}
+}
+@keyframes xmasTagAnim{
+  0%{opacity:0;transform:translate(-50%,-15%) scale(.85)}
+  20%{opacity:1;transform:translate(-50%,-55%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-115%) scale(.95)}
 }
 
 /* ไฟประดับคริสต์มาสพาดด้านบน */
@@ -93,6 +109,7 @@ body{margin:0;background:radial-gradient(circle at top right,#fff3d6 0%,transpar
 .rate-control input{width:82px;padding:7px 8px;border:0;box-shadow:none}
 .button{border:0;border-radius:12px;padding:10px 16px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s}
 .button:hover{transform:translateY(-1px)}
+.button:active{transform:scale(.96)}
 .button:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .button-primary{background:linear-gradient(135deg,#227d50,#155736);color:white;box-shadow:0 5px 13px rgba(28,107,69,.22)}
 .button-primary:hover{background:var(--green-deep)}
@@ -105,6 +122,7 @@ body{margin:0;background:radial-gradient(circle at top right,#fff3d6 0%,transpar
 .student-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:34px}
 .student-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px 14px;min-height:61px;text-align:left;width:100%;cursor:pointer;color:var(--ink);font:inherit;transition:border-color .15s,transform .15s,box-shadow .15s}
 .student-row:hover{border-color:#68ba8c;transform:translateY(-1px);box-shadow:0 7px 18px rgba(28,107,69,.09)}
+.student-row:active{transform:scale(.98)}
 .student-row:focus-visible{outline:3px solid #bfe6cf;outline-offset:2px}
 .student-row:disabled{cursor:wait;opacity:.65}
 .student-name{display:flex;align-items:center;gap:11px;min-width:0}
@@ -196,6 +214,8 @@ tbody tr:hover{background:#fbfefb}
     <span class="flake" style="left:88%;font-size:14px;animation-duration:9.6s;animation-delay:-2.5s;">❄</span>
     <span class="flake" style="left:95%;font-size:18px;animation-duration:11.6s;animation-delay:-6.5s;">❆</span>
   </div>
+
+  <div id="popLayer" class="pop-layer" aria-hidden="true"></div>
 
   <div class="xmas-corner" aria-hidden="true">
     <div class="xmas-badge-float">Ho! Ho! Ho! 🎁</div>
@@ -458,6 +478,53 @@ const formatDateStr = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart
 const roster = ["นายพาทิศ นิยม", "นายวิชยุตม์ เพียรธัญญะการ", "น.ส.ธนัสถา มณีฉาย", "น.ส.ธัญชนก แสงสุข", "น.ส.ปริยาภัทร เรืองอินทร์", "น.ส.ปุณยาพร ยวงรัมย์", "น.ส.พัชรีวรรณ ปรางทอง", "นายกิตติภณ เค้าเจริญ", "นายชุติเทพ เพ็ชรประดับ", "นายปฐวี ปานอุทัย", "น.ส.ศรันยรัตน์ สร้อยสนธิ์", "น.ส.อนัญพร ชาติไกรบัญชา", "นายชยณัฐ ช่างเจรจา", "นายดัสกร แสนหลวง", "นายนพดล วงษ์คํา", "นายพัชรวัฒน์ กัณหา", "นายแทนธนพัทธ์ ดีขุนทด", "นายธนกร มีมาก", "น.ส.มิญชญา วรรณทอง", "นายกลวัชร อุ่นเมือง", "นายธนกร ไกรรักษ์", "น.ส.ณัชชา หมอนอิง", "น.ส.ปาณิศา แปนใจ", "นายเทวินทร์ ปานดำ", "นายพระนาย รักษา", "นายภูวณัฎฐ์ ฮุมโฮม", "นายศิรวิทย์ มีมาเจริญดี", "นายศิวพัชร์ บัวเถื่อน", "นายอิสเรศ พรหมอินทร์", "นายเอกศิษฏ์ สวัสดิพันธ์", "น.ส.จิราธิป ขวัญพงษ์", "น.ส.ชนัญชิตา ปานดำ", "น.ส.ภัทรณิชานันท์ พุ่มยิ้ม", "นายเชิดศักดิ์ อภิชาติ", "น.ส.นันท์นภัส สุสดี", "น.ส.รติมา กล้ากสิกิจ", "น.ส.อาภัสรา ศรีเดช", "น.ส.อาภาภัทร พูลเพิ่ม", "น.ส.ปิ่นมณี ดีเคน"];
 let students=roster.map((full_name,i)=>({student_no:i+1,full_name}));
 let days=[], payments=[], violations=[], absences=[], fixLogs=[], transactions=[], selectedDate=today(), toastTimer, currentUser=null, currentRole=null, editingTxId=null;
+
+const XMAS_ITEMS = [
+  { icon: "🎅", label: "Ho! Ho! Ho!" },
+  { icon: "🎄", label: "Merry Xmas" },
+  { icon: "☃️", label: "Brrr! Snow" },
+  { icon: "🎁", label: "Gift Box" },
+  { icon: "🔔", label: "Jingle Bell" },
+  { icon: "⭐", label: "Starlight" },
+  { icon: "❄️", label: "Snowflake" }
+];
+let xmasPopIdx = 0;
+
+function spawnXmasPop(clientX, clientY, customIcon=null, customLabel=null){
+  const layer = $("popLayer");
+  if(!layer)return;
+  const pick = XMAS_ITEMS[xmasPopIdx % XMAS_ITEMS.length];
+  xmasPopIdx++;
+  const icon = customIcon || pick.icon;
+  const label = customLabel || pick.label;
+
+  const vw = window.innerWidth || 390;
+  const vh = window.innerHeight || 700;
+  const x = (typeof clientX === "number" && clientX > 0) ? clientX : vw * 0.5;
+  const y = (typeof clientY === "number" && clientY > 0) ? clientY : vh * 0.5;
+  const dx = Math.round((Math.random() - 0.5) * 56) + "px";
+
+  const iconEl = document.createElement("span");
+  iconEl.className = "xmas-pop";
+  iconEl.textContent = icon;
+  iconEl.style.left = `${x}px`;
+  iconEl.style.top = `${y}px`;
+  iconEl.style.setProperty("--dx", dx);
+
+  const tagEl = document.createElement("span");
+  tagEl.className = "xmas-pop-tag";
+  tagEl.textContent = `${icon} ${label}`;
+  tagEl.style.left = `${x}px`;
+  tagEl.style.top = `${Math.max(28, y + 26)}px`;
+
+  layer.appendChild(iconEl);
+  layer.appendChild(tagEl);
+
+  setTimeout(() => {
+    iconEl.remove();
+    tagEl.remove();
+  }, 980);
+}
 
 function toast(message,error=false){const el=$("toast");el.textContent=message;el.className=`toast show${error?" error":""}`;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className="toast",3200)}
 function setConnection(message,state="online"){$("connection").innerHTML=`<i></i>${message}`;$("connection").className=`connection ${state}`}
@@ -1205,7 +1272,7 @@ function exportLedgerCsv(){
     ["วันที่","ประเภท","เทศกาล / ซุ้ม","รายการ","จำนวนเงิน (บาท)","ผู้บันทึก"],
     ["อัตโนมัติ","รายรับจากระบบ","เงินเก็บห้องเรียน","ยอดเก็บเงินห้องเรียนรายวันทั้งหมด",ledger.collectedIncome,"ระบบ"]
   ];
-  const sorted = [...transactions].sort((a,b) => String(a.tx_date || "").localeCompare(String(b.tx_date || "")));
+  const sorted = [...transactions].sort((a,b) => String(a.tx_date || "").localeCompare(String(a.tx_date || "")));
   for(const t of sorted){
     rows.push([
       t.tx_date || "",
@@ -1223,6 +1290,24 @@ function exportLedgerCsv(){
 }
 
 function bindEvents(){
+  document.addEventListener("click", e => {
+    const targetBtn = e.target.closest("button, .tab, .text-link");
+    if(!targetBtn || targetBtn.disabled) return;
+    const rect = targetBtn.getBoundingClientRect();
+    const x = (e.clientX && e.clientX > 0) ? e.clientX : rect.left + rect.width / 2;
+    const y = (e.clientY && e.clientY > 0) ? e.clientY : rect.top + rect.height / 2;
+
+    if(targetBtn.dataset.student){
+      const old = payments.find(p => p.collection_date === selectedDate && Number(p.student_no) === Number(targetBtn.dataset.student));
+      const willPay = !(old && old.is_paid);
+      spawnXmasPop(x, y, willPay ? "🎁" : "❄️", willPay ? "จ่ายแล้ว!" : "ยังไม่จ่าย");
+    } else if(targetBtn.dataset.absentStudent){
+      spawnXmasPop(x, y, "☃️", "เช็คคนลา");
+    } else {
+      spawnXmasPop(x, y);
+    }
+  });
+
   $("selectedDate").value=selectedDate;
   $("fixDate").value=selectedDate;
   $("txDate").value=selectedDate;
