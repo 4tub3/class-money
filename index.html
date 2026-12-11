@@ -19,10 +19,10 @@
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle at top right,#fff3d6 0%,transparent 32%),linear-gradient(180deg,#dff1e5 0,#f4faf6 280px,#f8fbf9 100%);color:var(--ink);font-family:'Kanit',sans-serif;font-weight:400;overflow-x:hidden}
 
-/* เกล็ดหิมะใหญ่ขึ้น ชัดขึ้น และสีสดเด้งๆ */
+/* เกล็ดหิมะหลากสีชัดๆ ขนาดใหญ่ */
 .snow-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.flake{position:absolute;top:-42px;color:var(--flake-color,#be123c);font-weight:700;line-height:1;-webkit-text-stroke:1px #ffffff;text-shadow:0 2px 3px rgba(255,255,255,.95),0 5px 12px rgba(15,23,42,.38);animation:snowfall linear infinite;user-select:none}
-.flake.shake-burst{z-index:25;color:var(--flake-color,#be123c);font-weight:700;line-height:1;-webkit-text-stroke:1.25px #ffffff;text-shadow:0 2px 4px #ffffff,0 6px 14px rgba(15,23,42,.45);animation:shakeFall var(--dur, 3.2s) cubic-bezier(.25,.46,.45,.94) forwards}
+.flake{position:absolute;top:-42px;color:var(--flake-color,#ef233c);font-weight:700;line-height:1;-webkit-text-stroke:.35px rgba(255,255,255,.7);text-shadow:0 3px 9px rgba(15,23,42,.26);animation:snowfall linear infinite;user-select:none}
+.flake.shake-burst{z-index:25;color:var(--flake-color,#ef233c);font-weight:700;line-height:1;-webkit-text-stroke:.45px rgba(255,255,255,.8);text-shadow:0 4px 11px rgba(15,23,42,.32);animation:shakeFall var(--dur, 3.2s) cubic-bezier(.25,.46,.45,.94) forwards}
 @keyframes snowfall{
   0%{transform:translate3d(0,-18px,0) rotate(0deg);opacity:0}
   10%{opacity:1}
@@ -193,14 +193,14 @@ tbody tr:hover{background:#fbfefb}
 </head>
 <body>
   <div id="snowLayer" class="snow-layer" aria-hidden="true">
-    <span class="flake" style="--flake-color:#be123c;left:6%;font-size:26px;animation-duration:9.5s;animation-delay:0s;">❄</span>
-    <span class="flake" style="--flake-color:#0369a1;left:16%;font-size:30px;animation-duration:12s;animation-delay:-3s;">❅</span>
-    <span class="flake" style="--flake-color:#ca8a04;left:28%;font-size:25px;animation-duration:10.5s;animation-delay:-6s;">❄</span>
-    <span class="flake" style="--flake-color:#047857;left:40%;font-size:32px;animation-duration:13s;animation-delay:-2s;">❆</span>
-    <span class="flake" style="--flake-color:#7e22ce;left:52%;font-size:27px;animation-duration:11s;animation-delay:-7s;">❄</span>
-    <span class="flake" style="--flake-color:#c2410c;left:65%;font-size:30px;animation-duration:12.5s;animation-delay:-4s;">❅</span>
-    <span class="flake" style="--flake-color:#be185d;left:78%;font-size:25px;animation-duration:10s;animation-delay:-5s;">❄</span>
-    <span class="flake" style="--flake-color:#0e7490;left:90%;font-size:31px;animation-duration:11.8s;animation-delay:-1.5s;">❆</span>
+    <span class="flake" style="--flake-color:#ef233c;left:6%;font-size:26px;animation-duration:9.5s;animation-delay:0s;">❄</span>
+    <span class="flake" style="--flake-color:#0077b6;left:16%;font-size:30px;animation-duration:12s;animation-delay:-3s;">❅</span>
+    <span class="flake" style="--flake-color:#fb5607;left:28%;font-size:25px;animation-duration:10.5s;animation-delay:-6s;">❄</span>
+    <span class="flake" style="--flake-color:#10b981;left:40%;font-size:32px;animation-duration:13s;animation-delay:-2s;">❆</span>
+    <span class="flake" style="--flake-color:#8338ec;left:52%;font-size:27px;animation-duration:11s;animation-delay:-7s;">❄</span>
+    <span class="flake" style="--flake-color:#ff006e;left:65%;font-size:30px;animation-duration:12.5s;animation-delay:-4s;">❅</span>
+    <span class="flake" style="--flake-color:#f59e0b;left:78%;font-size:25px;animation-duration:10s;animation-delay:-5s;">❄</span>
+    <span class="flake" style="--flake-color:#06b6d4;left:90%;font-size:31px;animation-duration:11.8s;animation-delay:-1.5s;">❆</span>
   </div>
 
   <div id="popLayer" class="pop-layer" aria-hidden="true"></div>
@@ -268,7 +268,7 @@ tbody tr:hover{background:#fbfefb}
         <div class="login-card">
           <div class="login-icon">฿</div>
           <h1>เข้าสู่ระบบ Class Money 🎄</h1>
-          <p class="muted">ใช้บัญชีที่ผู้ดูแลระบบเพิ่มไว้เท่านั้น • เขย่าเครื่องเพื่อเรียกหิมะสีสดชัดๆ ตามจังหวะได้</p>
+          <p class="muted">ใช้บัญชีที่ผู้ดูแลระบบเพิ่มไว้เท่านั้น • เขย่าเครื่องเพื่อเรียกหิมะหลากสีตามจังหวะได้</p>
           <form id="loginForm">
             <label>อีเมล<input id="loginEmail" type="email" autocomplete="username" required placeholder="name@example.com"></label>
             <label>รหัสผ่าน
@@ -462,7 +462,7 @@ let days=[], payments=[], violations=[], absences=[], fixLogs=[], transactions=[
 
 const XMAS_ICONS = ["🎅", "🎄", "☃️", "🎁", "❄️"];
 const FLAKE_CHARS = ["❄", "❅", "❆"];
-const VIVID_SNOW_COLORS = ["#be123c", "#0369a1", "#ca8a04", "#047857", "#7e22ce", "#c2410c", "#be185d", "#0e7490"];
+const RAINBOW_SNOW_COLORS = ["#ef233c", "#0077b6", "#fb5607", "#10b981", "#8338ec", "#ff006e", "#f59e0b", "#06b6d4"];
 let xmasPopIdx = 0;
 let lastShakeAt = 0;
 let lastAccel = null;
@@ -478,7 +478,7 @@ function spawnShakeSnow(intensity=1, tiltX=0){
     const el = document.createElement("span");
     el.className = "flake shake-burst";
     el.textContent = FLAKE_CHARS[i % FLAKE_CHARS.length];
-    const color = VIVID_SNOW_COLORS[(i + Math.floor(Math.random() * VIVID_SNOW_COLORS.length)) % VIVID_SNOW_COLORS.length];
+    const color = RAINBOW_SNOW_COLORS[i % RAINBOW_SNOW_COLORS.length];
     el.style.setProperty("--flake-color", color);
     el.style.left = `${Math.round(Math.random() * 96) + 2}%`;
     el.style.fontSize = `${Math.round(Math.random() * 14) + 26}px`;
