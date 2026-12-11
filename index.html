@@ -22,11 +22,17 @@ body{margin:0;background:radial-gradient(circle at top right,#fff3d6 0%,transpar
 /* เกล็ดหิมะตกแบบพอดีๆ */
 .snow-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .flake{position:absolute;top:-24px;color:#fff;text-shadow:0 2px 5px rgba(24,96,61,.24);animation:snowfall linear infinite;user-select:none}
+.flake.shake-burst{animation:shakeFall var(--dur, 1.35s) cubic-bezier(.22,.8,.36,1) forwards}
 @keyframes snowfall{
   0%{transform:translate3d(0,-12px,0) rotate(0deg);opacity:0}
   12%{opacity:.85}
   88%{opacity:.85}
   100%{transform:translate3d(20px,105vh,0) rotate(360deg);opacity:0}
+}
+@keyframes shakeFall{
+  0%{transform:translate3d(0,-16px,0) rotate(0deg) scale(.85);opacity:0}
+  15%{opacity:.95}
+  100%{transform:translate3d(var(--drift, 28px),104vh,0) rotate(var(--spin, 320deg)) scale(1.08);opacity:0}
 }
 
 /* เอฟเฟกต์เด้งตอนกดปุ่ม (ไวขึ้นและเบาลง) */
@@ -55,13 +61,13 @@ body{margin:0;background:radial-gradient(circle at top right,#fff3d6 0%,transpar
 .xmas-corner{position:fixed;right:12px;bottom:10px;z-index:2;pointer-events:none;display:flex;align-items:flex-end;gap:6px;filter:drop-shadow(0 8px 16px rgba(15,48,32,.16));user-select:none}
 
 .app-shell{position:relative;z-index:1;max-width:1180px;margin:auto;padding:0 26px 76px}
-.topbar{min-height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(196,225,206,.95);margin-bottom:30px;padding-top:4px}
+.topbar{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(196,225,206,.95);margin-bottom:30px;padding-top:4px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
 .brand-mark,.login-icon{position:relative;width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#258556,#134e31);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:600;box-shadow:0 8px 18px rgba(28,107,69,.24);border:2px solid #ffd369}
 .brand-mark::after,.login-icon::after{content:"🎄";position:absolute;bottom:-8px;right:-9px;font-size:16px}
 .brand strong{display:block;font-size:19px;line-height:1.2;letter-spacing:.1px}
 .brand small{display:block;color:var(--muted);font-size:12px}
-.top-actions{display:flex;align-items:center;gap:14px}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .connection{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;background:#fff;padding:8px 12px;border:1px solid var(--line);border-radius:30px}
 .connection i{width:8px;height:8px;background:#c6cfc9;border-radius:50%}
 .connection.online i{background:#22a05b;box-shadow:0 0 0 3px #e2f5ea}
@@ -92,6 +98,7 @@ body{margin:0;background:radial-gradient(circle at top right,#fff3d6 0%,transpar
 .rate-control{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 5px 4px 12px}
 .rate-control input{width:82px;padding:7px 8px;border:0;box-shadow:none}
 .button{border:0;border-radius:12px;padding:10px 16px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:transform .08s,background .15s,box-shadow .15s}
+.button-sm{padding:7px 11px;font-size:12px;border-radius:10px}
 .button:hover{transform:translateY(-1px)}
 .button:active{transform:scale(.96)}
 .button:disabled{opacity:.55;cursor:not-allowed;transform:none}
@@ -184,7 +191,7 @@ tbody tr:hover{background:#fbfefb}
   </style>
 </head>
 <body>
-  <div class="snow-layer" aria-hidden="true">
+  <div id="snowLayer" class="snow-layer" aria-hidden="true">
     <span class="flake" style="left:8%;font-size:14px;animation-duration:9.5s;animation-delay:0s;">❄</span>
     <span class="flake" style="left:24%;font-size:17px;animation-duration:12s;animation-delay:-3s;">❅</span>
     <span class="flake" style="left:42%;font-size:13px;animation-duration:10.5s;animation-delay:-6s;">❄</span>
@@ -248,6 +255,7 @@ tbody tr:hover{background:#fbfefb}
         <span><strong>Class Money 🎄</strong><small>ระบบเก็บเงินห้องเรียน</small></span>
       </a>
       <div class="top-actions">
+        <button type="button" id="shakeSnowBtn" class="button button-soft button-sm">❄️ เขย่าหิมะ</button>
         <span id="connection" class="connection"><i></i> กำลังเชื่อมต่อฐานข้อมูลออนไลน์</span>
         <button id="logoutBtn" class="button button-ghost hidden">ออกจากระบบ</button>
       </div>
@@ -258,7 +266,7 @@ tbody tr:hover{background:#fbfefb}
         <div class="login-card">
           <div class="login-icon">฿</div>
           <h1>เข้าสู่ระบบ Class Money 🎄</h1>
-          <p class="muted">ใช้บัญชีที่ผู้ดูแลระบบเพิ่มไว้เท่านั้น</p>
+          <p class="muted">ใช้บัญชีที่ผู้ดูแลระบบเพิ่มไว้เท่านั้น • เขย่าเครื่องเพื่อเรียกหิมะได้</p>
           <form id="loginForm">
             <label>อีเมล<input id="loginEmail" type="email" autocomplete="username" required placeholder="name@example.com"></label>
             <label>รหัสผ่าน
@@ -451,7 +459,62 @@ let students=roster.map((full_name,i)=>({student_no:i+1,full_name}));
 let days=[], payments=[], violations=[], absences=[], fixLogs=[], transactions=[], selectedDate=today(), toastTimer, currentUser=null, currentRole=null, editingTxId=null;
 
 const XMAS_ICONS = ["🎅", "🎄", "☃️", "🎁", "❄️"];
+const FLAKE_CHARS = ["❄", "❅", "❆"];
 let xmasPopIdx = 0;
+let lastShakeAt = 0;
+let lastAccel = null;
+
+function triggerShakeSnow(showNotice=true){
+  const layer = $("snowLayer");
+  if(!layer)return;
+  const count = 18;
+  for(let i = 0; i < count; i++){
+    const el = document.createElement("span");
+    el.className = "flake shake-burst";
+    el.textContent = FLAKE_CHARS[i % FLAKE_CHARS.length];
+    el.style.left = `${Math.round(Math.random() * 96) + 2}%`;
+    el.style.fontSize = `${Math.round(Math.random() * 8) + 13}px`;
+    const dur = (Math.random() * 0.75 + 1.05).toFixed(2) + "s";
+    el.style.setProperty("--dur", dur);
+    el.style.setProperty("--drift", `${Math.round((Math.random() - 0.5) * 90)}px`);
+    el.style.setProperty("--spin", `${Math.round((Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 240))}deg`);
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 1900);
+  }
+  if(showNotice) toast("❄️ เขย่าแล้ว! หิมะโปรยลงมาแล้ว");
+}
+
+function handleDeviceMotion(e){
+  const acc = e.accelerationIncludingGravity || e.acceleration;
+  if(!acc)return;
+  const x = acc.x || 0, y = acc.y || 0, z = acc.z || 0;
+  if(lastAccel){
+    const delta = Math.abs(x - lastAccel.x) + Math.abs(y - lastAccel.y) + Math.abs(z - lastAccel.z);
+    const now = Date.now();
+    if(delta > 28 && now - lastShakeAt > 1200){
+      lastShakeAt = now;
+      triggerShakeSnow(true);
+    }
+  }
+  lastAccel = {x, y, z};
+}
+
+function initShakeSensor(){
+  if(typeof window.DeviceMotionEvent !== "undefined"){
+    if(typeof DeviceMotionEvent.requestPermission === "function"){
+      document.addEventListener("pointerdown", function reqMotionOnce(){
+        DeviceMotionEvent.requestPermission().then(res => {
+          if(res === "granted"){
+            window.addEventListener("devicemotion", handleDeviceMotion, {passive:true});
+          }
+        }).catch(() => {});
+        document.removeEventListener("pointerdown", reqMotionOnce);
+      }, {once:true});
+    } else {
+      window.addEventListener("devicemotion", handleDeviceMotion, {passive:true});
+    }
+  }
+}
 
 function spawnXmasPop(clientX, clientY, customIcon=null){
   const layer = $("popLayer");
@@ -1258,6 +1321,15 @@ function bindEvents(){
     }
   });
 
+  $("shakeSnowBtn").addEventListener("click", () => {
+    if(typeof window.DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function"){
+      DeviceMotionEvent.requestPermission().then(res => {
+        if(res === "granted") window.addEventListener("devicemotion", handleDeviceMotion, {passive:true});
+      }).catch(() => {});
+    }
+    triggerShakeSnow(true);
+  });
+
   $("selectedDate").value=selectedDate;
   $("fixDate").value=selectedDate;
   $("txDate").value=selectedDate;
@@ -1401,6 +1473,7 @@ auth.onAuthStateChanged(user=>{
   }
 });
 bindEvents();
+initShakeSensor();
 $("selectedDate").value=selectedDate;
 $("fixDate").value=selectedDate;
 $("txDate").value=selectedDate;
