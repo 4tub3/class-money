@@ -355,7 +355,7 @@ tbody tr:hover{background:#fbfefb}
             </div>
 
             <div class="quick-fix-box" id="txFormBox">
-              <p class="muted" style="margin-top:0;margin-bottom:12px;" id="txFormHeader"><strong>บันทึกรายจ่ายเบิกทุน / รายรับขายของซุ้มเทศกาล / ค่าใช้จ่ายห้อง:</strong> หากระบุ <strong>ชื่อเทศกาล/ซุ้ม</strong> ให้ตรงกันทั้งตอนเบิกทุน (รายจ่าย) และตอนขายได้ (รายรับ) ระบบจะคำนวณกำไร-ขาดทุนของงานนั้นให้ทันที</p>
+              <p class="muted" style="margin-top:0;margin-bottom:12px;" id="txFormHeader"><strong>บันทึกรายจ่ายเบิกทุน / รายรับขายของซุ้มเทศกาล / ค่าใช้จ่ายห้อง:</strong> สามารถกรอกจำนวนเงินเป็น <strong>0</strong> เพื่อจองรายการเบิกไว้ก่อนได้ แล้วค่อยกด <strong>แก้ไข</strong> เติมยอดจริงทีหลัง</p>
               <div class="quick-fix-grid-5">
                 <label>วันที่
                   <input id="txDate" type="date" class="field-input">
@@ -910,7 +910,7 @@ function cancelEditTransaction(){
   $("saveTxBtn").textContent = "บันทึกรายการ";
   $("cancelEditTxBtn").classList.add("hidden");
   $("txFormBox").classList.remove("editing");
-  $("txFormHeader").innerHTML = `<strong>บันทึกรายจ่ายเบิกทุน / รายรับขายของซุ้มเทศกาล / ค่าใช้จ่ายห้อง:</strong> หากระบุ <strong>ชื่อเทศกาล/ซุ้ม</strong> ให้ตรงกันทั้งตอนเบิกทุน (รายจ่าย) และตอนขายได้ (รายรับ) ระบบจะคำนวณกำไร-ขาดทุนของงานนั้นให้ทันที`;
+  $("txFormHeader").innerHTML = `<strong>บันทึกรายจ่ายเบิกทุน / รายรับขายของซุ้มเทศกาล / ค่าใช้จ่ายห้อง:</strong> สามารถกรอกจำนวนเงินเป็น <strong>0</strong> เพื่อจองรายการเบิกไว้ก่อนได้ แล้วค่อยกด <strong>แก้ไข</strong> เติมยอดจริงทีหลัง`;
 }
 
 function populateFixControls(){
@@ -1089,10 +1089,11 @@ async function saveTransaction(){
   const type = $("txType").value;
   const eventName = $("txEvent").value.trim() || "ทั่วไป";
   const title = $("txTitle").value.trim();
-  const amount = Number($("txAmount").value);
+  const rawAmt = $("txAmount").value;
+  const amount = rawAmt === "" ? 0 : Number(rawAmt);
 
   if(!title)return toast("กรุณากรอกชื่อรายการ",true);
-  if(!Number.isFinite(amount) || amount <= 0)return toast("กรุณากรอกจำนวนเงินที่มากกว่า 0",true);
+  if(!Number.isFinite(amount) || amount < 0)return toast("กรุณากรอกจำนวนเงินตั้งแต่ 0 ขึ้นไป",true);
 
   if(editingTxId){
     const updateData = {
@@ -1137,7 +1138,10 @@ async function saveTransaction(){
     $("txTitle").value = "";
     $("txAmount").value = "";
     renderAll();
-    toast(type === "income" ? `บันทึกรายรับเข้า (${eventName}) แล้ว` : `บันทึกเบิกเงินห้อง (${eventName}) แล้ว`);
+    toast(amount === 0
+      ? `บันทึกรายการ (${eventName}) ยอด 0 บาทไว้แล้ว`
+      : (type === "income" ? `บันทึกรายรับเข้า (${eventName}) แล้ว` : `บันทึกเบิกเงินห้อง (${eventName}) แล้ว`)
+    );
   }catch(e){
     console.error(e);
     toast("บันทึกรายการไม่สำเร็จ ตรวจสอบสิทธิ์ Firestore (transactions)",true);
