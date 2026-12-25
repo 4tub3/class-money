@@ -840,7 +840,6 @@ function calcEventSummaries() {
     profit: x.revenue - x.spent
   }));
 }
-
 async function loadCloudData(){
   setConnection("กำลังโหลดข้อมูล…","offline");
   const [daySnap,paySnap,violSnap,absSnap,fixSnap,txSnap]=await Promise.all([
@@ -946,7 +945,7 @@ async function submitStudentPayment(e){
 async function deleteOwnPaymentProof(id,button){
   const item=paymentSubmissions.find(x=>x.id===id);
   if(!item)return toast("ไม่พบหลักฐานที่ต้องการลบ",true);
-  if(!currentUser || item.uid!==currentUser.uid || Number(item.student_no)!==Number(currentProfile?.student_no))
+  if(!currentUser || Number(item.student_no)!==Number(currentProfile?.student_no))
     return toast("ลบได้เฉพาะหลักฐานของบัญชีตัวเองเท่านั้น",true);
   if(item.status==="approved")return toast("รายการที่อนุมัติแล้วไม่สามารถลบได้",true);
   if(!confirm(`ต้องการลบรูปหลักฐานของวันที่ ${item.date} ใช่ไหม?`))return;
@@ -1067,7 +1066,7 @@ function renderDashboard(){
     // account has a newer submission for the same student/date.
     const proof=(isOwnRow ? sortedProofs.find(x=>x.uid===currentUser.uid) : null) || sortedProofs[0];
     const proofControl=proof
-      ? `<div class="student-proof-controls"><button type="button" class="student-proof-view" data-view-proof="${escapeHtml(proof.image_path)}" data-proof-no="${s.student_no}" data-proof-date="${escapeHtml(selectedDate)}" title="กดเพื่อดูรูปหลักฐาน"><span>👁</span><strong>ดูรูป</strong><small class="student-proof-note">${escapeHtml(proofStatusLabel[proof.status]||"แนบแล้ว")}</small></button>${isOwnRow && proof.uid===currentUser?.uid && proof.status!=="approved" ? `<button type="button" class="student-proof-delete" data-delete-proof="${escapeHtml(proof.id)}" title="ลบรูปหลักฐานนี้">ลบรูป</button>` : ""}</div>`
+      ? `<div class="student-proof-controls"><button type="button" class="student-proof-view" data-view-proof="${escapeHtml(proof.image_path)}" data-proof-no="${s.student_no}" data-proof-date="${escapeHtml(selectedDate)}" title="กดเพื่อดูรูปหลักฐาน"><span>👁</span><strong>ดูรูป</strong><small class="student-proof-note">${escapeHtml(proofStatusLabel[proof.status]||"แนบแล้ว")}</small></button>${isOwnRow && proof.status!=="approved" ? `<button type="button" class="student-proof-delete" data-delete-proof="${escapeHtml(proof.id)}" title="ลบรูปหลักฐานนี้">ลบรูป</button>` : ""}</div>`
       : (isOwnRow ? `<label class="student-proof-box" title="แนบรูปหลักฐานของตัวเอง"><span>📎</span><strong>แนบรูป</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-proof-student="${s.student_no}"><small class="student-proof-note">JPG / PNG / WEBP</small></label>` : "");
     return `<div class="student-entry"><button class="student-row" data-student="${s.student_no}" ${canEdit()?"":"disabled"}><span class="student-name"><span class="student-no">${String(s.student_no).padStart(2,"0")}</span><span class="student-fullname">${escapeHtml(s.full_name)}</span></span>${badge}</button>${proofControl}</div>`
   }).join("");
@@ -1868,3 +1867,4 @@ $("txDate").value=selectedDate;
   </script>
 </body>
 </html>
+
