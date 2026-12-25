@@ -121,8 +121,8 @@ body{margin:0;background:radial-gradient(circle at top right,#fff3d6 0%,transpar
 .student-row:focus-visible{outline:3px solid #bfe6cf;outline-offset:2px}
 .student-row:disabled{cursor:wait;opacity:.65}
 .student-entry{display:flex;align-items:stretch;gap:7px;min-width:0}
-.student-proof-controls{display:flex;align-items:stretch;gap:5px}
-.student-proof-delete{border:1px solid #f0c9c5;border-radius:12px;background:#fff5f4;color:#a53b34;padding:7px 8px;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.student-proof-controls{display:flex;align-items:stretch;gap:5px;flex-wrap:wrap;min-width:0}
+.student-proof-delete{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:42px;border:1px solid #f0c9c5;border-radius:12px;background:#fff5f4;color:#a53b34;padding:7px 8px;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
 .student-proof-delete:disabled{opacity:.55;cursor:wait}
 .student-entry .student-row{flex:1;min-width:0}
 .student-proof-box,.student-proof-view{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:76px;padding:8px 9px;border:1px solid var(--line);border-radius:13px;background:#f5fbf7;color:#17633d;font:inherit;font-size:12px;cursor:pointer;text-decoration:none}
@@ -1060,13 +1060,14 @@ function renderDashboard(){
     const badge = isPaid
       ? `<span class="status paid">✓ จ่ายแล้ว</span>`
       : (isAbsent ? `<span class="status absent">ลา / ไม่มาเรียน</span>` : `<span class="status unpaid">ยังไม่จ่าย</span>`);
-    const proofsForDay=paymentSubmissions.filter(x=>Number(x.student_no)===s.student_no&&x.date===selectedDate).sort((a,b)=>(b.created_at?.toMillis?.()||0)-(a.created_at?.toMillis?.()||0));
     const isOwnRow=!!currentUser && Number(currentProfile?.student_no)===s.student_no;
-    // Prefer the signed-in user's own submission so another record cannot hide their controls.
-    const proof=(isOwnRow ? proofsForDay.find(x=>x.uid===currentUser.uid) : null) || proofsForDay[0];
-    const canDeleteOwnProof=!!proof && !!currentUser && proof.uid===currentUser.uid && Number(proof.student_no)===Number(currentProfile?.student_no) && ["pending","rejected"].includes(proof.status);
+    const proofsForRow=paymentSubmissions.filter(x=>Number(x.student_no)===s.student_no&&x.date===selectedDate);
+    const sortedProofs=proofsForRow.sort((a,b)=>(b.created_at?.toMillis?.()||0)-(a.created_at?.toMillis?.()||0));
+    // For the signed-in student's own row, prefer their own submission even if another
+    // account has a newer submission for the same student/date.
+    const proof=(isOwnRow ? sortedProofs.find(x=>x.uid===currentUser.uid) : null) || sortedProofs[0];
     const proofControl=proof
-      ? `<div class="student-proof-controls"><button type="button" class="student-proof-view" data-view-proof="${escapeHtml(proof.image_path)}" data-proof-no="${s.student_no}" data-proof-date="${escapeHtml(selectedDate)}" title="กดเพื่อดูรูปหลักฐาน"><span>👁</span><strong>ดูรูป</strong><small class="student-proof-note">${escapeHtml(proofStatusLabel[proof.status]||"แนบแล้ว")}</small></button>${canDeleteOwnProof ? `<button type="button" class="student-proof-delete" data-delete-proof="${escapeHtml(proof.id)}" title="ลบรูปหลักฐานนี้">ลบรูป</button>` : ""}</div>`
+      ? `<div class="student-proof-controls"><button type="button" class="student-proof-view" data-view-proof="${escapeHtml(proof.image_path)}" data-proof-no="${s.student_no}" data-proof-date="${escapeHtml(selectedDate)}" title="กดเพื่อดูรูปหลักฐาน"><span>👁</span><strong>ดูรูป</strong><small class="student-proof-note">${escapeHtml(proofStatusLabel[proof.status]||"แนบแล้ว")}</small></button>${isOwnRow && proof.uid===currentUser?.uid && proof.status!=="approved" ? `<button type="button" class="student-proof-delete" data-delete-proof="${escapeHtml(proof.id)}" title="ลบรูปหลักฐานนี้">ลบรูป</button>` : ""}</div>`
       : (isOwnRow ? `<label class="student-proof-box" title="แนบรูปหลักฐานของตัวเอง"><span>📎</span><strong>แนบรูป</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-proof-student="${s.student_no}"><small class="student-proof-note">JPG / PNG / WEBP</small></label>` : "");
     return `<div class="student-entry"><button class="student-row" data-student="${s.student_no}" ${canEdit()?"":"disabled"}><span class="student-name"><span class="student-no">${String(s.student_no).padStart(2,"0")}</span><span class="student-fullname">${escapeHtml(s.full_name)}</span></span>${badge}</button>${proofControl}</div>`
   }).join("");
