@@ -120,6 +120,14 @@ body{margin:0;background:radial-gradient(circle at top right,#fff3d6 0%,transpar
 .student-row:active{transform:scale(.98)}
 .student-row:focus-visible{outline:3px solid #bfe6cf;outline-offset:2px}
 .student-row:disabled{cursor:wait;opacity:.65}
+.student-entry{display:flex;align-items:stretch;gap:7px;min-width:0}
+.student-entry .student-row{flex:1;min-width:0}
+.student-proof-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:76px;padding:7px 8px;border:1px solid var(--line);border-radius:13px;background:#f5fbf7;color:#17633d;font:inherit;font-size:12px;cursor:pointer}
+.student-proof-box input{display:none}
+.student-proof-box span{font-size:19px;line-height:1}
+.student-proof-box a{font-size:11px;color:#17633d;text-decoration:underline}
+.student-proof-note{font-size:10px;color:#668174;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:420px){.student-entry{gap:5px}.student-proof-box{min-width:66px;padding:6px 5px}.student-proof-note{max-width:64px}}
 .student-name{display:flex;align-items:center;gap:11px;min-width:0}
 .student-no{width:31px;height:31px;flex:0 0 31px;border-radius:11px;background:linear-gradient(145deg,#e5f5eb,#d2ecdc);color:#18633e;display:grid;place-items:center;font-size:12px;font-weight:600}
 .student-fullname{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
@@ -816,7 +824,6 @@ function calcEventSummaries() {
     profit: x.revenue - x.spent
   }));
 }
-
 async function loadCloudData(){
   setConnection("กำลังโหลดข้อมูล…","offline");
   const [daySnap,paySnap,violSnap,absSnap,fixSnap,txSnap]=await Promise.all([
@@ -833,7 +840,7 @@ async function loadCloudData(){
   absences=absSnap.docs.map(d=>d.data());
   fixLogs=fixSnap.docs.map(d=>({id:d.id,...d.data()}));
   transactions=txSnap.docs.map(d=>({id:d.id,...d.data()}));
-
+  await loadVisiblePaymentSubmissions();
   renderAll();
   setConnection("ออนไลน์ • ข้อมูลจาก Cloud Firestore","online");
 }
@@ -861,12 +868,14 @@ async function loadStudentSubmissions(){
   paymentSubmissions=snap.docs.map(d=>({id:d.id,...d.data()}));
   renderStudentSubmissionHistory();
 }
-async function loadPaymentSubmissions(){
-  if(!["admin","treasurer"].includes(currentRole))return;
-  const snap=await db.collection("payment_submissions").get();
+async function loadVisiblePaymentSubmissions(){
+  let query=db.collection("payment_submissions");
+  if(!["admin","treasurer"].includes(currentRole))query=query.where("uid","==",currentUser.uid);
+  const snap=await query.get();
   paymentSubmissions=snap.docs.map(d=>({id:d.id,...d.data()}));
-  renderPaymentReview();
+  if(["admin","treasurer"].includes(currentRole))renderPaymentReview();
 }
+async function loadPaymentSubmissions(){return loadVisiblePaymentSubmissions();}
 function renderPaymentReview(){
   const host=$("submissionReviewList");if(!host)return;
   const filter=$("submissionStatusFilter")?.value||"all";
@@ -916,6 +925,27 @@ async function submitStudentPayment(e){
     toast("อัปโหลดหรือบันทึกคำขอไม่สำเร็จ กรุณาลองใหม่",true);
   }finally{btn.disabled=false;btn.textContent="ส่งคำขอแจ้งชำระเงิน";}
 }
+async function uploadInlineProof(studentNo,file){
+  if(!currentUser)return toast("กรุณาเข้าสู่ระบบก่อนแนบรูป",true);
+  if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type))return toast("รองรับเฉพาะไฟล์ JPG, PNG หรือ WEBP",true);
+  if(file.size>5*1024*1024)return toast("รูปต้องมีขนาดไม่เกิน 5 MB",true);
+  const date=selectedDate;
+  try{
+    toast("กำลังอัปโหลดรูปหลักฐาน…");
+    const form=new FormData();form.append("file",file);form.append("upload_preset",cloudinaryUploadPreset);form.append("folder","class-money/proofs");
+    const response=await fetch(cloudinaryUploadUrl,{method:"POST",body:form});
+    const uploaded=await response.json();
+    if(!response.ok||!uploaded.secure_url)throw new Error(uploaded.error?.message||"Cloudinary upload failed");
+    const doc={uid:currentUser.uid,student_no:Number(studentNo),date,image_path:uploaded.secure_url,status:"pending",created_at:firebase.firestore.FieldValue.serverTimestamp()};
+    const added=await db.collection("payment_submissions").add(doc);
+    paymentSubmissions.unshift({id:added.id,...doc,created_at:{toMillis:()=>Date.now()}});
+    renderDashboard();
+    if(["admin","treasurer"].includes(currentRole))renderPaymentReview();
+    toast(`แนบหลักฐานเลขที่ ${studentNo} เรียบร้อยแล้ว`);
+  }catch(err){console.error(err);toast(`แนบรูปไม่สำเร็จ: ${err.message||"ตรวจสอบ Firestore Rules"}`,true);}
+}
+
 async function reviewPaymentSubmission(id,nextStatus,reason=""){
   if(!["admin","treasurer"].includes(currentRole))return toast("ไม่มีสิทธิ์ตรวจสอบรายการ",true);
   const ref=db.collection("payment_submissions").doc(id);
@@ -976,7 +1006,8 @@ function renderDashboard(){
     const badge = isPaid
       ? `<span class="status paid">✓ จ่ายแล้ว</span>`
       : (isAbsent ? `<span class="status absent">ลา / ไม่มาเรียน</span>` : `<span class="status unpaid">ยังไม่จ่าย</span>`);
-    return `<button class="student-row" data-student="${s.student_no}" ${canEdit()?"":"disabled"}><span class="student-name"><span class="student-no">${String(s.student_no).padStart(2,"0")}</span><span class="student-fullname">${escapeHtml(s.full_name)}</span></span>${badge}</button>`
+    const proof=paymentSubmissions.filter(x=>Number(x.student_no)===s.student_no&&x.date===selectedDate).sort((a,b)=>(b.created_at?.toMillis?.()||0)-(a.created_at?.toMillis?.()||0))[0];
+    return `<div class="student-entry"><button class="student-row" data-student="${s.student_no}" ${canEdit()?"":"disabled"}><span class="student-name"><span class="student-no">${String(s.student_no).padStart(2,"0")}</span><span class="student-fullname">${escapeHtml(s.full_name)}</span></span>${badge}</button><label class="student-proof-box" title="แนบรูปหลักฐานเลขที่ ${s.student_no}"><span>📎</span><strong>${proof?"แนบแล้ว":"แนบรูป"}</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-proof-student="${s.student_no}"><small class="student-proof-note">${proof?escapeHtml(proofStatusLabel[proof.status]||"รอตรวจ"):"JPG / PNG / WEBP"}</small></label>${proof?`<a class="student-proof-box" href="${escapeHtml(proof.image_path)}" target="_blank" rel="noopener" title="เปิดดูรูปหลักฐาน">👁️ ดูรูป</a>`:""}</div>`
   }).join("");
 }
 
@@ -1636,6 +1667,13 @@ function bindEvents(){
     }
   });
 
+  $("studentGrid").addEventListener("change",e=>{
+    const input=e.target.closest("input[data-proof-student]");
+    if(!input)return;
+    const file=input.files?.[0];
+    if(file)uploadInlineProof(input.dataset.proofStudent,file);
+    input.value="";
+  });
   $("submissionImage").addEventListener("change",()=>{
     const file=$("submissionImage").files?.[0];
     if(proofPreviewUrl){URL.revokeObjectURL(proofPreviewUrl);proofPreviewUrl=null;}
@@ -1729,19 +1767,10 @@ async function showSignedInUser(user){
     $("logoutBtn").before(role);
     $("loginError").textContent="";
     $("submissionReviewTab").classList.toggle("hidden",!["admin","treasurer"].includes(currentRole));
-    if(currentRole==="student"){
-      const no=Number(currentProfile.student_no);
-      if(!Number.isInteger(no)||no<1||no>students.length)throw new Error("บัญชีนักเรียนยังไม่มี student_no ที่ถูกต้องใน users/{uid}");
-      $("appView").classList.add("hidden");$("studentView").classList.remove("hidden");
-      const student=students.find(x=>x.student_no===no);
-      $("studentIdentity").textContent=`${student?.full_name||"นักเรียน"} • เลขที่ ${no}`;
-      $("submissionDate").value=today();
-      await loadStudentSubmissions();
-    }else{
-      $("studentView").classList.add("hidden");$("appView").classList.remove("hidden");
-      await loadCloudData();
-      if(["admin","treasurer"].includes(currentRole))await loadPaymentSubmissions();
-    }
+    $("studentView").classList.add("hidden");
+    $("appView").classList.remove("hidden");
+    await loadCloudData();
+
   }catch(e){
     console.error(e);currentRole=null;currentProfile=null;
     $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");$("studentView").classList.add("hidden");
@@ -1767,3 +1796,4 @@ $("txDate").value=selectedDate;
   </script>
 </body>
 </html>
+
