@@ -702,6 +702,7 @@ function spawnXmasPop(clientX, clientY, customIcon=null){
   layer.appendChild(iconEl);
   setTimeout(() => iconEl.remove(), 580);
 }
+
 function toast(message,error=false){const el=$("toast");el.textContent=message;el.className=`toast show${error?" error":""}`;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className="toast",2600)}
 function setConnection(message,state="online"){$("connection").innerHTML=`<i></i>${message}`;$("connection").className=`connection ${state}`}
 function canEdit(){return currentRole==="admin"||currentRole==="treasurer"}
@@ -1059,10 +1060,13 @@ function renderDashboard(){
     const badge = isPaid
       ? `<span class="status paid">✓ จ่ายแล้ว</span>`
       : (isAbsent ? `<span class="status absent">ลา / ไม่มาเรียน</span>` : `<span class="status unpaid">ยังไม่จ่าย</span>`);
-    const proof=paymentSubmissions.filter(x=>Number(x.student_no)===s.student_no&&x.date===selectedDate).sort((a,b)=>(b.created_at?.toMillis?.()||0)-(a.created_at?.toMillis?.()||0))[0];
+    const proofsForDay=paymentSubmissions.filter(x=>Number(x.student_no)===s.student_no&&x.date===selectedDate).sort((a,b)=>(b.created_at?.toMillis?.()||0)-(a.created_at?.toMillis?.()||0));
     const isOwnRow=!!currentUser && Number(currentProfile?.student_no)===s.student_no;
+    // Prefer the signed-in user's own submission so another record cannot hide their controls.
+    const proof=(isOwnRow ? proofsForDay.find(x=>x.uid===currentUser.uid) : null) || proofsForDay[0];
+    const canDeleteOwnProof=!!proof && !!currentUser && proof.uid===currentUser.uid && Number(proof.student_no)===Number(currentProfile?.student_no) && ["pending","rejected"].includes(proof.status);
     const proofControl=proof
-      ? `<div class="student-proof-controls"><button type="button" class="student-proof-view" data-view-proof="${escapeHtml(proof.image_path)}" data-proof-no="${s.student_no}" data-proof-date="${escapeHtml(selectedDate)}" title="กดเพื่อดูรูปหลักฐาน"><span>👁</span><strong>ดูรูป</strong><small class="student-proof-note">${escapeHtml(proofStatusLabel[proof.status]||"แนบแล้ว")}</small></button>${isOwnRow && proof.uid===currentUser?.uid && proof.status!=="approved" ? `<button type="button" class="student-proof-delete" data-delete-proof="${escapeHtml(proof.id)}" title="ลบรูปหลักฐานนี้">ลบรูป</button>` : ""}</div>`
+      ? `<div class="student-proof-controls"><button type="button" class="student-proof-view" data-view-proof="${escapeHtml(proof.image_path)}" data-proof-no="${s.student_no}" data-proof-date="${escapeHtml(selectedDate)}" title="กดเพื่อดูรูปหลักฐาน"><span>👁</span><strong>ดูรูป</strong><small class="student-proof-note">${escapeHtml(proofStatusLabel[proof.status]||"แนบแล้ว")}</small></button>${canDeleteOwnProof ? `<button type="button" class="student-proof-delete" data-delete-proof="${escapeHtml(proof.id)}" title="ลบรูปหลักฐานนี้">ลบรูป</button>` : ""}</div>`
       : (isOwnRow ? `<label class="student-proof-box" title="แนบรูปหลักฐานของตัวเอง"><span>📎</span><strong>แนบรูป</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-proof-student="${s.student_no}"><small class="student-proof-note">JPG / PNG / WEBP</small></label>` : "");
     return `<div class="student-entry"><button class="student-row" data-student="${s.student_no}" ${canEdit()?"":"disabled"}><span class="student-name"><span class="student-no">${String(s.student_no).padStart(2,"0")}</span><span class="student-fullname">${escapeHtml(s.full_name)}</span></span>${badge}</button>${proofControl}</div>`
   }).join("");
@@ -1863,4 +1867,3 @@ $("txDate").value=selectedDate;
   </script>
 </body>
 </html>
-
