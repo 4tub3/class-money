@@ -122,12 +122,17 @@ body{margin:0;background:radial-gradient(circle at top right,#fff3d6 0%,transpar
 .student-row:disabled{cursor:wait;opacity:.65}
 .student-entry{display:flex;align-items:stretch;gap:7px;min-width:0}
 .student-entry .student-row{flex:1;min-width:0}
-.student-proof-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:76px;padding:7px 8px;border:1px solid var(--line);border-radius:13px;background:#f5fbf7;color:#17633d;font:inherit;font-size:12px;cursor:pointer}
+.student-proof-box,.student-proof-view{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:76px;padding:8px 9px;border:1px solid var(--line);border-radius:13px;background:#f5fbf7;color:#17633d;font:inherit;font-size:12px;cursor:pointer;text-decoration:none}
 .student-proof-box input{display:none}
-.student-proof-box span{font-size:19px;line-height:1}
-.student-proof-box a{font-size:11px;color:#17633d;text-decoration:underline}
+.student-proof-box span,.student-proof-view span{font-size:19px;line-height:1}
 .student-proof-note{font-size:10px;color:#668174;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:420px){.student-entry{gap:5px}.student-proof-box{min-width:66px;padding:6px 5px}.student-proof-note{max-width:64px}}
+.proof-modal{position:fixed;inset:0;z-index:9999;background:rgba(12,24,17,.78);display:none;align-items:center;justify-content:center;padding:18px}
+.proof-modal.open{display:flex}
+.proof-modal-card{position:relative;width:min(100%,620px);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:16px;box-shadow:0 18px 60px rgba(0,0,0,.3)}
+.proof-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.proof-modal-image{display:block;width:100%;max-height:72vh;object-fit:contain;border-radius:12px;background:#f5f5f5}
+.proof-modal-close{border:0;border-radius:10px;padding:8px 12px;background:#eaf5ee;color:#17633d;font:inherit;cursor:pointer}
+@media(max-width:420px){.student-entry{gap:5px}.student-proof-box,.student-proof-view{min-width:66px;padding:7px 5px}.student-proof-note{max-width:64px}}
 .student-name{display:flex;align-items:center;gap:11px;min-width:0}
 .student-no{width:31px;height:31px;flex:0 0 31px;border-radius:11px;background:linear-gradient(145deg,#e5f5eb,#d2ecdc);color:#18633e;display:grid;place-items:center;font-size:12px;font-weight:600}
 .student-fullname{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
@@ -515,6 +520,14 @@ tbody tr:hover{background:#fbfefb}
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </div>
 
+  <div id="proofModal" class="proof-modal" role="dialog" aria-modal="true" aria-labelledby="proofModalTitle">
+    <div class="proof-modal-card">
+      <div class="proof-modal-head"><strong id="proofModalTitle">รูปหลักฐานการชำระเงิน</strong><button type="button" id="closeProofModal" class="proof-modal-close">ปิด ✕</button></div>
+      <img id="proofModalImage" class="proof-modal-image" alt="รูปหลักฐานการชำระเงิน">
+      <p id="proofModalCaption" class="muted small"></p>
+    </div>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -824,6 +837,7 @@ function calcEventSummaries() {
     profit: x.revenue - x.spent
   }));
 }
+
 async function loadCloudData(){
   setConnection("กำลังโหลดข้อมูล…","offline");
   const [daySnap,paySnap,violSnap,absSnap,fixSnap,txSnap]=await Promise.all([
@@ -925,9 +939,23 @@ async function submitStudentPayment(e){
     toast("อัปโหลดหรือบันทึกคำขอไม่สำเร็จ กรุณาลองใหม่",true);
   }finally{btn.disabled=false;btn.textContent="ส่งคำขอแจ้งชำระเงิน";}
 }
+function openProofModal(url,studentNo,date){
+  if(!url)return;
+  $("proofModalImage").src=url;
+  $("proofModalCaption").textContent=`หลักฐานของเลขที่ ${studentNo} • วันที่ ${date}`;
+  $("proofModal").classList.add("open");
+}
+function closeProofModal(){
+  $("proofModal").classList.remove("open");
+  $("proofModalImage").removeAttribute("src");
+}
+
 async function uploadInlineProof(studentNo,file){
   if(!currentUser)return toast("กรุณาเข้าสู่ระบบก่อนแนบรูป",true);
+  if(!currentProfile || Number(currentProfile.student_no)!==Number(studentNo))return toast("บัญชีนี้แนบหลักฐานได้เฉพาะชื่อของตัวเองเท่านั้น",true);
   if(!file)return;
+  const already=paymentSubmissions.find(x=>Number(x.student_no)===Number(studentNo)&&x.date===selectedDate);
+  if(already)return toast("มีหลักฐานของวันนี้แล้ว กดปุ่มดูรูปเพื่อตรวจสอบ",true);
   if(!["image/jpeg","image/png","image/webp"].includes(file.type))return toast("รองรับเฉพาะไฟล์ JPG, PNG หรือ WEBP",true);
   if(file.size>5*1024*1024)return toast("รูปต้องมีขนาดไม่เกิน 5 MB",true);
   const date=selectedDate;
@@ -1007,7 +1035,11 @@ function renderDashboard(){
       ? `<span class="status paid">✓ จ่ายแล้ว</span>`
       : (isAbsent ? `<span class="status absent">ลา / ไม่มาเรียน</span>` : `<span class="status unpaid">ยังไม่จ่าย</span>`);
     const proof=paymentSubmissions.filter(x=>Number(x.student_no)===s.student_no&&x.date===selectedDate).sort((a,b)=>(b.created_at?.toMillis?.()||0)-(a.created_at?.toMillis?.()||0))[0];
-    return `<div class="student-entry"><button class="student-row" data-student="${s.student_no}" ${canEdit()?"":"disabled"}><span class="student-name"><span class="student-no">${String(s.student_no).padStart(2,"0")}</span><span class="student-fullname">${escapeHtml(s.full_name)}</span></span>${badge}</button><label class="student-proof-box" title="แนบรูปหลักฐานเลขที่ ${s.student_no}"><span>📎</span><strong>${proof?"แนบแล้ว":"แนบรูป"}</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-proof-student="${s.student_no}"><small class="student-proof-note">${proof?escapeHtml(proofStatusLabel[proof.status]||"รอตรวจ"):"JPG / PNG / WEBP"}</small></label>${proof?`<a class="student-proof-box" href="${escapeHtml(proof.image_path)}" target="_blank" rel="noopener" title="เปิดดูรูปหลักฐาน">👁️ ดูรูป</a>`:""}</div>`
+    const isOwnRow=!!currentUser && Number(currentProfile?.student_no)===s.student_no;
+    const proofControl=proof
+      ? `<button type="button" class="student-proof-view" data-view-proof="${escapeHtml(proof.image_path)}" data-proof-no="${s.student_no}" data-proof-date="${escapeHtml(selectedDate)}" title="กดเพื่อดูรูปหลักฐาน"><span>👁</span><strong>ดูรูป</strong><small class="student-proof-note">${escapeHtml(proofStatusLabel[proof.status]||"แนบแล้ว")}</small></button>`
+      : (isOwnRow ? `<label class="student-proof-box" title="แนบรูปหลักฐานของตัวเอง"><span>📎</span><strong>แนบรูป</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-proof-student="${s.student_no}"><small class="student-proof-note">JPG / PNG / WEBP</small></label>` : "");
+    return `<div class="student-entry"><button class="student-row" data-student="${s.student_no}" ${canEdit()?"":"disabled"}><span class="student-name"><span class="student-no">${String(s.student_no).padStart(2,"0")}</span><span class="student-fullname">${escapeHtml(s.full_name)}</span></span>${badge}</button>${proofControl}</div>`
   }).join("");
 }
 
@@ -1667,6 +1699,14 @@ function bindEvents(){
     }
   });
 
+  $("studentGrid").addEventListener("click",e=>{
+    const view=e.target.closest("[data-view-proof]");
+    if(!view)return;
+    openProofModal(view.dataset.viewProof,view.dataset.proofNo,view.dataset.proofDate);
+  });
+  $("closeProofModal").addEventListener("click",closeProofModal);
+  $("proofModal").addEventListener("click",e=>{if(e.target.id==="proofModal")closeProofModal();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeProofModal();});
   $("studentGrid").addEventListener("change",e=>{
     const input=e.target.closest("input[data-proof-student]");
     if(!input)return;
@@ -1796,4 +1836,3 @@ $("txDate").value=selectedDate;
   </script>
 </body>
 </html>
-
